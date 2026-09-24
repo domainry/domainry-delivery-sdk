@@ -6,26 +6,37 @@ type DeliveryUnitPhase string
 type DeliveryGateStatus string
 
 type DeliveryUnit struct {
-	ID                    string                `json:"id"`
-	FeatureID             string                `json:"feature_id"`
-	Title                 string                `json:"title"`
-	Phase                 DeliveryUnitPhase     `json:"phase"`
-	ActiveRole            string                `json:"active_role,omitempty"`
-	InteractionStatus     DeliveryGateStatus    `json:"interaction_status"`
-	ModelStatus           DeliveryGateStatus    `json:"model_status"`
-	BackendStatus         DeliveryGateStatus    `json:"backend_status"`
-	FrontendStatus        DeliveryGateStatus    `json:"frontend_status"`
-	ContractStatus        DeliveryGateStatus    `json:"contract_status"`
-	JourneyStatus         DeliveryGateStatus    `json:"journey_status"`
-	ModelGitRevision      string                `json:"model_git_revision,omitempty"`
-	BackendGitRevision    string                `json:"backend_git_revision,omitempty"`
-	IntegratedGitRevision string                `json:"integrated_git_revision,omitempty"`
-	FailureOwner          string                `json:"failure_owner,omitempty"`
-	Diagnostics           []GateDiagnostic      `json:"diagnostics"`
-	ModelEvidence         *BackendGuideEvidence `json:"model_evidence,omitempty"`
-	ContractEvidence      *BackendGuideEvidence `json:"contract_evidence,omitempty"`
-	JourneyEvidence       *BackendGuideEvidence `json:"journey_evidence,omitempty"`
-	UpdatedAt             time.Time             `json:"updated_at"`
+	ID                               string                `json:"id"`
+	Title                            string                `json:"title"`
+	DependsOn                        []string              `json:"depends_on"`
+	Phase                            DeliveryUnitPhase     `json:"phase"`
+	ActiveRole                       string                `json:"active_role,omitempty"`
+	InteractionStatus                DeliveryGateStatus    `json:"interaction_status"`
+	ModelStatus                      DeliveryGateStatus    `json:"model_status"`
+	BackendStatus                    DeliveryGateStatus    `json:"backend_status"`
+	FrontendStatus                   DeliveryGateStatus    `json:"frontend_status"`
+	ContractStatus                   DeliveryGateStatus    `json:"contract_status"`
+	JourneyStatus                    DeliveryGateStatus    `json:"journey_status"`
+	ModelGitRevision                 string                `json:"model_git_revision,omitempty"`
+	BackendGitRevision               string                `json:"backend_git_revision,omitempty"`
+	IntegratedGitRevision            string                `json:"integrated_git_revision,omitempty"`
+	InvalidatedIntegratedGitRevision string                `json:"invalidated_integrated_git_revision,omitempty"`
+	ModelEvidence                    *BackendGuideEvidence `json:"model_evidence,omitempty"`
+	ContractEvidence                 *BackendGuideEvidence `json:"contract_evidence,omitempty"`
+	JourneyEvidence                  *BackendGuideEvidence `json:"journey_evidence,omitempty"`
+	LatestGate                       *DeliveryGateResult   `json:"latest_gate,omitempty"`
+}
+
+type DeliveryGateResult struct {
+	Phase        DeliveryUnitPhase     `json:"phase"`
+	Status       DeliveryGateStatus    `json:"status"`
+	GitRevision  string                `json:"git_revision"`
+	Summary      string                `json:"summary"`
+	Diagnostics  []GateDiagnostic      `json:"diagnostics"`
+	FailureOwner string                `json:"failure_owner,omitempty"`
+	BackendGuide *BackendGuideEvidence `json:"backend_guide,omitempty"`
+	RecordedBy   string                `json:"recorded_by"`
+	RecordedAt   time.Time             `json:"recorded_at"`
 }
 
 type BackendGuideEvidence struct {
@@ -68,7 +79,11 @@ type BackendGuideEvidence struct {
 }
 
 type GateDiagnostic struct {
-	Code         string   `json:"code"`
-	Summary      string   `json:"summary"`
-	EvidenceRefs []string `json:"evidence_refs"`
+	Code        string `json:"code"`
+	Severity    string `json:"severity"`
+	Path        string `json:"path"`
+	Message     string `json:"message"`
+	Owner       string `json:"owner"`
+	Category    string `json:"category"`
+	Remediation string `json:"remediation,omitempty"`
 }

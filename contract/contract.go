@@ -11,10 +11,24 @@ const ProtocolVersionV1 = "domainry-delivery-protocol-v1"
 
 const (
 	CommandProductCreate           = "product.create"
+	CommandProductDelete           = "product.delete"
+	CommandProductFrontendStart    = "product.engineering.frontend.start"
+	CommandProductFrontendComplete = "product.engineering.frontend.complete"
+	CommandProductFoundationStart  = "product.engineering.foundation.started"
+	CommandProductFoundationFinish = "product.engineering.foundation.completed"
+	CommandProductFoundationFail   = "product.engineering.foundation.failed"
 	CommandFeatureDiscoveryOpen    = "feature.discovery.open"
 	CommandFeatureDiscoveryReplace = "feature.discovery.replace"
 	CommandFeatureConfirm          = "feature.confirm"
 	CommandFeatureDeliveryStart    = "feature.delivery.start"
+	CommandUnitInteractionComplete = "delivery_unit.interaction.complete"
+	CommandUnitModelComplete       = "delivery_unit.model.complete"
+	CommandUnitModelVerify         = "delivery_unit.model.verify"
+	CommandUnitBackendComplete     = "delivery_unit.backend.complete"
+	CommandUnitFrontendComplete    = "delivery_unit.frontend.complete"
+	CommandUnitContractVerify      = "delivery_unit.contract.verify"
+	CommandUnitGapReport           = "delivery_unit.gap.report"
+	CommandUnitJourneyComplete     = "delivery_unit.journey.complete"
 	CommandProductRevisionRecord   = "product_revision.record"
 	CommandQualityRecord           = "quality.record"
 	CommandAcceptanceConfirm       = "acceptance.confirm"
@@ -25,6 +39,16 @@ const (
 	CommandReleaseDeployResult     = "release.deploy_result"
 	CommandReleaseReconcile        = "release.reconcile"
 )
+
+var commandKeys = map[string]struct{}{
+	CommandProductCreate: {}, CommandProductDelete: {}, CommandProductFrontendStart: {}, CommandProductFrontendComplete: {},
+	CommandProductFoundationStart: {}, CommandProductFoundationFinish: {}, CommandProductFoundationFail: {},
+	CommandFeatureDiscoveryOpen: {}, CommandFeatureDiscoveryReplace: {}, CommandFeatureConfirm: {}, CommandFeatureDeliveryStart: {},
+	CommandUnitInteractionComplete: {}, CommandUnitModelComplete: {}, CommandUnitModelVerify: {}, CommandUnitBackendComplete: {},
+	CommandUnitFrontendComplete: {}, CommandUnitContractVerify: {}, CommandUnitGapReport: {}, CommandUnitJourneyComplete: {},
+	CommandProductRevisionRecord: {}, CommandQualityRecord: {}, CommandAcceptanceConfirm: {}, CommandReleaseChecksReplace: {},
+	CommandReleaseCheckRecord: {}, CommandReleasePrepare: {}, CommandReleaseApprove: {}, CommandReleaseDeployResult: {}, CommandReleaseReconcile: {},
+}
 
 const (
 	PermissionProductRead      = "delivery_product.read"
@@ -70,8 +94,8 @@ func (command Command) Validate() error {
 	if strings.TrimSpace(command.ClientID) == "" {
 		return fmt.Errorf("client_id is required")
 	}
-	if strings.TrimSpace(command.Type) == "" {
-		return fmt.Errorf("command type is required")
+	if _, ok := commandKeys[strings.TrimSpace(command.Type)]; !ok {
+		return fmt.Errorf("unsupported command type %q", command.Type)
 	}
 	if len(command.Payload) == 0 || !json.Valid(command.Payload) {
 		return fmt.Errorf("command payload must be valid JSON")
