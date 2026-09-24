@@ -92,13 +92,13 @@ type Command struct {
 
 func (command Command) Validate() error {
 	if strings.TrimSpace(command.ClientID) == "" {
-		return fmt.Errorf("client_id is required")
+		return &Error{Code: "client_id_required", Message: "Every write requires client_id."}
 	}
 	if _, ok := commandKeys[strings.TrimSpace(command.Type)]; !ok {
-		return fmt.Errorf("unsupported command type %q", command.Type)
+		return &Error{Code: "command_unknown", Message: "The Delivery command is not supported."}
 	}
 	if len(command.Payload) == 0 || !json.Valid(command.Payload) {
-		return fmt.Errorf("command payload must be valid JSON")
+		return &Error{Code: "payload_invalid", Message: "Command payload must be valid JSON."}
 	}
 	return nil
 }
