@@ -1,0 +1,170 @@
+package contract
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"strings"
+)
+
+const ProtocolVersionV1 = "domainry-delivery-protocol-v1"
+
+const (
+	CommandProductCreate           = "product.create"
+	CommandFeatureDiscoveryOpen    = "feature.discovery.open"
+	CommandFeatureDiscoveryReplace = "feature.discovery.replace"
+	CommandFeatureConfirm          = "feature.confirm"
+	CommandFeatureDeliveryStart    = "feature.delivery.start"
+	CommandProductRevisionRecord   = "product_revision.record"
+	CommandQualityRecord           = "quality.record"
+	CommandAcceptanceConfirm       = "acceptance.confirm"
+	CommandReleaseChecksReplace    = "release_checks.replace"
+	CommandReleaseCheckRecord      = "release_check.record"
+	CommandReleasePrepare          = "release.prepare"
+	CommandReleaseApprove          = "release.approve"
+	CommandReleaseDeployResult     = "release.deploy_result"
+	CommandReleaseReconcile        = "release.reconcile"
+)
+
+const (
+	PermissionProductRead      = "delivery_product.read"
+	PermissionProductWrite     = "delivery_product.write"
+	PermissionDeliveryRunRead  = "delivery_run.read"
+	PermissionDeliveryRunWrite = "delivery_run.write"
+	PermissionDeploymentRecord = "delivery_deployment.record"
+)
+
+type ActorKind string
+
+const (
+	ActorHuman  ActorKind = "human"
+	ActorAgent  ActorKind = "agent"
+	ActorSystem ActorKind = "system"
+)
+
+type Actor struct {
+	ID   string    `json:"id"`
+	Kind ActorKind `json:"kind"`
+}
+
+type Session struct {
+	WorkspaceID string   `json:"workspace_id"`
+	Actor       Actor    `json:"actor"`
+	Permissions []string `json:"permissions"`
+}
+
+type AvailableAction struct {
+	Command   string    `json:"command"`
+	TargetID  string    `json:"target_id,omitempty"`
+	ActorKind ActorKind `json:"actor_kind"`
+}
+
+type Command struct {
+	ClientID         string          `json:"client_id"`
+	ExpectedRevision uint64          `json:"expected_revision"`
+	Type             string          `json:"type"`
+	Payload          json.RawMessage `json:"payload"`
+}
+
+func (command Command) Validate() error {
+	if strings.TrimSpace(command.ClientID) == "" {
+		return fmt.Errorf("client_id is required")
+	}
+	if strings.TrimSpace(command.Type) == "" {
+		return fmt.Errorf("command type is required")
+	}
+	if len(command.Payload) == 0 || !json.Valid(command.Payload) {
+		return fmt.Errorf("command payload must be valid JSON")
+	}
+	return nil
+}
+
+type Error struct {
+	Code    string         `json:"code"`
+	Message string         `json:"message"`
+	Details map[string]any `json:"details,omitempty"`
+}
+
+func (e *Error) Error() string {
+	if e == nil {
+		return ""
+	}
+	return e.Message
+}
+
+type ApplicationRef struct {
+	RuntimeID string `json:"runtime_id"`
+}
+
+func (reference ApplicationRef) Validate() error {
+	if strings.TrimSpace(reference.RuntimeID) == "" {
+		return fmt.Errorf("Delivery runtime identity is required")
+	}
+	return nil
+}
+
+type DeploymentMode string
+
+const (
+	DeploymentModeModule DeploymentMode = "module"
+	DeploymentModeSaaS   DeploymentMode = "saas"
+)
+
+type Capabilities struct {
+	ProductRead        bool `json:"product_read"`
+	ProductCommand     bool `json:"product_command"`
+	DeliveryRunRead    bool `json:"delivery_run_read"`
+	DeliveryRunCommand bool `json:"delivery_run_command"`
+	AgentContext       bool `json:"agent_context"`
+}
+
+type Descriptor struct {
+	ProtocolVersion  string         `json:"protocol_version"`
+	Mode             DeploymentMode `json:"mode"`
+	RuntimeID        string         `json:"runtime_id"`
+	Capabilities     Capabilities   `json:"capabilities"`
+	SupportedLocales []string       `json:"supported_locales"`
+}
+
+func (descriptor Descriptor) Validate() error {
+	if descriptor.ProtocolVersion != ProtocolVersionV1 {
+		return fmt.Errorf("unsupported Delivery protocol %q", descriptor.ProtocolVersion)
+	}
+	if descriptor.Mode != DeploymentModeModule && descriptor.Mode != DeploymentModeSaaS {
+		return fmt.Errorf("invalid Delivery deployment mode %q", descriptor.Mode)
+	}
+	if strings.TrimSpace(descriptor.RuntimeID) == "" {
+		return fmt.Errorf("Delivery descriptor runtime identity is required")
+	}
+	capabilities := descriptor.Capabilities
+	if !capabilities.ProductRead || !capabilities.ProductCommand || !capabilities.DeliveryRunRead || !capabilities.DeliveryRunCommand || !capabilities.AgentContext {
+		return fmt.Errorf("Delivery descriptor is missing a required capability")
+	}
+	if len(descriptor.SupportedLocales) == 0 || descriptor.SupportedLocales[0] != "en" {
+		return fmt.Errorf("Delivery descriptor must advertise English first")
+	}
+	return nil
+}
+
+type DeliveryStartResult struct {
+	Product     ProductProjection     `json:"product"`
+	DeliveryRun DeliveryRunProjection `json:"delivery_run"`
+}
+
+type DeliveryRunProjection = Projection
+type DeliveryRunAgentContext = AgentContext
+
+type Binding interface {
+	Descriptor() Descriptor
+	Session(context.Context, string) (Session, error)
+	ListProducts(context.Context, string) ([]ProductProjection, error)
+	GetProduct(context.Context, string, string) (ProductProjection, error)
+	ProductAgentContext(context.Context, string, string) (ProductAgentContext, error)
+	DispatchProduct(context.Context, string, string, Command) (ProductProjection, error)
+	StartDelivery(context.Context, string, string, string, Command) (DeliveryStartResult, error)
+	ListDeliveryRuns(context.Context, string, string) ([]DeliveryRunProjection, error)
+	GetDeliveryRun(context.Context, string, string) (DeliveryRunProjection, error)
+	DeliveryRunAgentContext(context.Context, string, string) (DeliveryRunAgentContext, error)
+	DispatchDeliveryRun(context.Context, string, string, Command) (DeliveryRunProjection, error)
+	Close(context.Context) error
+}
