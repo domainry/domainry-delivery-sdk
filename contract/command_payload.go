@@ -129,7 +129,10 @@ func (payload FeatureDiscoveryReplacePayload) Validate() error {
 	if payload.BaselineProductRevision == 0 {
 		return fmt.Errorf("baseline_product_revision is required")
 	}
-	return requireText(payload.FeatureID, payload.Code, payload.Title, payload.Summary, payload.Priority, payload.Source.ConversationID, payload.Source.RunID)
+	if len(payload.Source.SourceIDs) == 0 {
+		return fmt.Errorf("source_ids are required")
+	}
+	return requireText(payload.FeatureID, payload.Code, payload.Source.ConversationID, payload.Source.RunID)
 }
 
 type FeatureConfirmPayload struct {
@@ -160,7 +163,7 @@ func (payload FeatureDeliveryStartPayload) Validate() error {
 	if payload.FeatureRevision == 0 || len(payload.Members) == 0 {
 		return fmt.Errorf("feature_revision and members are required")
 	}
-	return requireText(payload.FeatureID, payload.Name, payload.Code, payload.Goal, payload.TargetDate)
+	return requireText(payload.FeatureID, payload.Name, payload.Code, payload.Goal)
 }
 
 type DeliveryUnitInteractionCompletePayload DeliveryUnitImplementationPayload

@@ -36,6 +36,24 @@ func TestCommandStrictlyDecodesThePayloadRegisteredForItsType(t *testing.T) {
 	}
 }
 
+func TestTypedPayloadValidationDoesNotInventDomainRequirements(t *testing.T) {
+	_, err := contract.NewCommand("client-3", 2, contract.FeatureDeliveryStartPayload{
+		FeatureID: "feature-1", FeatureRevision: 1, Name: "Delivery", Code: "F-001-RUN", Goal: "Ship the feature", TargetDate: "",
+		Members: []contract.Member{{ID: "owner", Name: "Owner", Roles: []string{contract.RoleProductOwner, contract.RoleBusinessAcceptor, contract.RoleReleaseApprover}}},
+	})
+	if err != nil {
+		t.Fatalf("optional target_date was rejected by the SDK transport contract: %v", err)
+	}
+
+	_, err = contract.NewCommand("client-4", 2, contract.FeatureDiscoveryReplacePayload{
+		FeatureID: "feature-1", Code: "F-001", BaselineProductRevision: 1,
+		Source: contract.FeatureSource{ConversationID: "conversation-1", RunID: "run-1", SourceIDs: []string{"conversation://conversation-1/run/run-1"}},
+	})
+	if err != nil {
+		t.Fatalf("an intermediate discovery draft was rejected by the SDK transport contract: %v", err)
+	}
+}
+
 func TestDescriptorRequiresRuntimeAudienceAndEveryCapability(t *testing.T) {
 	descriptor := contract.Descriptor{
 		ProtocolVersion: contract.ProtocolVersionV1,
