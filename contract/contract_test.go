@@ -8,13 +8,31 @@ import (
 )
 
 func TestCommandRequiresIdempotencyAndAValidPayload(t *testing.T) {
-	command := contract.Command{ClientID: "client-1", ExpectedRevision: 3, Type: contract.CommandQualityRecord, Payload: json.RawMessage(`{"result":"pass"}`)}
+	command := contract.Command{ClientID: "client-1", ExpectedRevision: 3, Type: contract.CommandQualityRecord, Payload: json.RawMessage(`{
+		"test_case_id":"test-1","git_revision":"0123456789abcdef0123456789abcdef01234567","result":"pass",
+		"note":"verified","evidence_refs":["git://0123456789abcdef0123456789abcdef01234567/qa"],"failure_owner":""
+	}`)}
 	if err := command.Validate(); err != nil {
 		t.Fatal(err)
 	}
 	command.ClientID = ""
 	if err := command.Validate(); err == nil {
 		t.Fatal("command without client_id passed validation")
+	}
+}
+
+func TestCommandStrictlyDecodesThePayloadRegisteredForItsType(t *testing.T) {
+	command := contract.Command{ClientID: "client-1", Type: contract.CommandFeatureConfirm, Payload: json.RawMessage(`{"feature_id":"feature-1","draft_version":2,"status":"confirmed"}`)}
+	if err := command.Validate(); err == nil {
+		t.Fatal("command with an unknown payload field passed validation")
+	}
+
+	typed, err := contract.NewCommand("client-2", 7, contract.FeatureConfirmPayload{FeatureID: "feature-1", DraftVersion: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if typed.Type != contract.CommandFeatureConfirm || typed.ClientID != "client-2" || typed.ExpectedRevision != 7 {
+		t.Fatalf("typed command lost envelope identity: %#v", typed)
 	}
 }
 

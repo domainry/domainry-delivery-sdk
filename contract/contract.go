@@ -40,16 +40,6 @@ const (
 	CommandReleaseReconcile        = "release.reconcile"
 )
 
-var commandKeys = map[string]struct{}{
-	CommandProductCreate: {}, CommandProductDelete: {}, CommandProductFrontendStart: {}, CommandProductFrontendComplete: {},
-	CommandProductFoundationStart: {}, CommandProductFoundationFinish: {}, CommandProductFoundationFail: {},
-	CommandFeatureDiscoveryOpen: {}, CommandFeatureDiscoveryReplace: {}, CommandFeatureConfirm: {}, CommandFeatureDeliveryStart: {},
-	CommandUnitInteractionComplete: {}, CommandUnitModelComplete: {}, CommandUnitModelVerify: {}, CommandUnitBackendComplete: {},
-	CommandUnitFrontendComplete: {}, CommandUnitContractVerify: {}, CommandUnitGapReport: {}, CommandUnitJourneyComplete: {},
-	CommandProductRevisionRecord: {}, CommandQualityRecord: {}, CommandAcceptanceConfirm: {}, CommandReleaseChecksReplace: {},
-	CommandReleaseCheckRecord: {}, CommandReleasePrepare: {}, CommandReleaseApprove: {}, CommandReleaseDeployResult: {}, CommandReleaseReconcile: {},
-}
-
 const (
 	PermissionProductRead      = "delivery_product.read"
 	PermissionProductWrite     = "delivery_product.write"
@@ -94,11 +84,8 @@ func (command Command) Validate() error {
 	if strings.TrimSpace(command.ClientID) == "" {
 		return &Error{Code: "client_id_required", Message: "Every write requires client_id."}
 	}
-	if _, ok := commandKeys[strings.TrimSpace(command.Type)]; !ok {
-		return &Error{Code: "command_unknown", Message: "The Delivery command is not supported."}
-	}
-	if len(command.Payload) == 0 || !json.Valid(command.Payload) {
-		return &Error{Code: "payload_invalid", Message: "Command payload must be valid JSON."}
+	if _, err := DecodeCommandPayload(command.Type, command.Payload); err != nil {
+		return err
 	}
 	return nil
 }
