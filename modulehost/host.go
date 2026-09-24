@@ -4,7 +4,6 @@ import (
 	"context"
 	"strings"
 
-	agentsdk "github.com/domainry/domainry-agent-sdk"
 	ormmigration "github.com/domainry/domainry-orm/migration"
 	"github.com/domainry/domainry-orm/sqlhost"
 )
@@ -31,9 +30,8 @@ type Host interface {
 	Database() Database
 	Dialect() Dialect
 	Migrations() MigrationRegistrar
-	ConversationSourceVerifier() agentsdk.ConversationSourceVerifier
 }
 
 func Validate(host Host) bool {
-	return host != nil && strings.TrimSpace(host.RuntimeID()) != "" && host.Database() != nil && host.Dialect() != nil && host.Migrations() != nil && host.ConversationSourceVerifier() != nil
+	return host != nil && strings.TrimSpace(host.RuntimeID()) != "" && host.Database() != nil && host.Dialect() != nil && host.Migrations() != nil
 }
