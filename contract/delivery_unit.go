@@ -23,6 +23,31 @@ type DeliveryUnit struct {
 	ContractEvidence                 *BackendGuideEvidence `json:"contract_evidence,omitempty"`
 	JourneyEvidence                  *BackendGuideEvidence `json:"journey_evidence,omitempty"`
 	LatestGate                       *DeliveryGateResult   `json:"latest_gate,omitempty"`
+	DevelopmentTodos                 []DevelopmentTodo     `json:"development_todos"`
+}
+
+type DevelopmentTodoStatus string
+
+type DevelopmentTodo struct {
+	ID         string                    `json:"id"`
+	Phase      DeliveryUnitPhase         `json:"phase"`
+	SourceKind string                    `json:"source_kind"`
+	SourceID   string                    `json:"source_id"`
+	Title      string                    `json:"title"`
+	Detail     string                    `json:"detail"`
+	Status     DevelopmentTodoStatus     `json:"status"`
+	Evidence   []DevelopmentTodoEvidence `json:"evidence"`
+}
+
+type DevelopmentTodoEvidence struct {
+	Status       DeliveryGateStatus    `json:"status"`
+	GitRevision  string                `json:"git_revision"`
+	Summary      string                `json:"summary"`
+	EvidenceRefs []string              `json:"evidence_refs"`
+	Diagnostics  []GateDiagnostic      `json:"diagnostics"`
+	BackendGuide *BackendGuideEvidence `json:"backend_guide,omitempty"`
+	RecordedBy   string                `json:"recorded_by"`
+	RecordedAt   int64                 `json:"recorded_at"`
 }
 
 type DeliveryGateResult struct {
@@ -30,6 +55,7 @@ type DeliveryGateResult struct {
 	Status       DeliveryGateStatus    `json:"status"`
 	GitRevision  string                `json:"git_revision"`
 	Summary      string                `json:"summary"`
+	EvidenceRefs []string              `json:"evidence_refs"`
 	Diagnostics  []GateDiagnostic      `json:"diagnostics"`
 	FailureOwner string                `json:"failure_owner,omitempty"`
 	BackendGuide *BackendGuideEvidence `json:"backend_guide,omitempty"`

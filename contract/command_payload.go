@@ -200,6 +200,7 @@ type DeliveryUnitImplementationPayload struct {
 	Phase          DeliveryUnitPhase `json:"phase"`
 	GitRevision    string            `json:"git_revision"`
 	Summary        string            `json:"summary"`
+	EvidenceRefs   []string          `json:"evidence_refs"`
 }
 
 func (DeliveryUnitInteractionCompletePayload) CommandType() string {
@@ -225,7 +226,28 @@ func (payload DeliveryUnitFrontendCompletePayload) Validate() error {
 	return DeliveryUnitImplementationPayload(payload).Validate()
 }
 func (payload DeliveryUnitImplementationPayload) Validate() error {
+	if len(payload.EvidenceRefs) == 0 {
+		return fmt.Errorf("evidence_refs are required")
+	}
 	return requireText(payload.DeliveryUnitID, string(payload.Phase), payload.GitRevision, payload.Summary)
+}
+
+type DevelopmentTodoCompletePayload struct {
+	DeliveryUnitID string   `json:"delivery_unit_id"`
+	TodoID         string   `json:"todo_id"`
+	GitRevision    string   `json:"git_revision"`
+	Summary        string   `json:"summary"`
+	EvidenceRefs   []string `json:"evidence_refs"`
+}
+
+func (DevelopmentTodoCompletePayload) CommandType() string {
+	return CommandDevelopmentTodoComplete
+}
+func (payload DevelopmentTodoCompletePayload) Validate() error {
+	if len(payload.EvidenceRefs) == 0 {
+		return fmt.Errorf("evidence_refs are required")
+	}
+	return requireText(payload.DeliveryUnitID, payload.TodoID, payload.GitRevision, payload.Summary)
 }
 
 type DeliveryUnitModelVerifyPayload DeliveryUnitVerificationPayload
@@ -237,6 +259,7 @@ type DeliveryUnitVerificationPayload struct {
 	Phase          DeliveryUnitPhase     `json:"phase"`
 	GitRevision    string                `json:"git_revision"`
 	Summary        string                `json:"summary"`
+	EvidenceRefs   []string              `json:"evidence_refs"`
 	BackendGuide   *BackendGuideEvidence `json:"backend_guide"`
 }
 
@@ -260,6 +283,9 @@ func (payload DeliveryUnitVerificationPayload) Validate() error {
 	if payload.BackendGuide == nil {
 		return fmt.Errorf("backend_guide is required")
 	}
+	if len(payload.EvidenceRefs) == 0 {
+		return fmt.Errorf("evidence_refs are required")
+	}
 	return requireText(payload.DeliveryUnitID, string(payload.Phase), payload.GitRevision, payload.Summary)
 }
 
@@ -268,14 +294,15 @@ type DeliveryUnitGapReportPayload struct {
 	Phase          DeliveryUnitPhase `json:"phase"`
 	GitRevision    string            `json:"git_revision"`
 	Summary        string            `json:"summary"`
+	EvidenceRefs   []string          `json:"evidence_refs"`
 	Diagnostics    []GateDiagnostic  `json:"diagnostics"`
 	FailureOwner   string            `json:"failure_owner"`
 }
 
 func (DeliveryUnitGapReportPayload) CommandType() string { return CommandUnitGapReport }
 func (payload DeliveryUnitGapReportPayload) Validate() error {
-	if len(payload.Diagnostics) == 0 {
-		return fmt.Errorf("diagnostics are required")
+	if len(payload.Diagnostics) == 0 || len(payload.EvidenceRefs) == 0 {
+		return fmt.Errorf("diagnostics and evidence_refs are required")
 	}
 	return requireText(payload.DeliveryUnitID, string(payload.Phase), payload.GitRevision, payload.Summary, payload.FailureOwner)
 }
@@ -418,6 +445,7 @@ var payloadFactories = map[string]func() CommandPayload{
 	CommandFeatureDiscoveryReplace: func() CommandPayload { return &FeatureDiscoveryReplacePayload{} },
 	CommandFeatureConfirm:          func() CommandPayload { return &FeatureConfirmPayload{} },
 	CommandFeatureDeliveryStart:    func() CommandPayload { return &FeatureDeliveryStartPayload{} },
+	CommandDevelopmentTodoComplete: func() CommandPayload { return &DevelopmentTodoCompletePayload{} },
 	CommandUnitInteractionComplete: func() CommandPayload { return &DeliveryUnitInteractionCompletePayload{} },
 	CommandUnitModelComplete:       func() CommandPayload { return &DeliveryUnitModelCompletePayload{} },
 	CommandUnitModelVerify:         func() CommandPayload { return &DeliveryUnitModelVerifyPayload{} },

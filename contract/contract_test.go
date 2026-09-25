@@ -75,6 +75,27 @@ func TestFrontendReviewCommandsRoundTripThroughThePublicContract(t *testing.T) {
 	}
 }
 
+func TestDevelopmentTodoCompletionRoundTripsThroughThePublicContract(t *testing.T) {
+	payload := contract.DevelopmentTodoCompletePayload{
+		DeliveryUnitID: "feature-1",
+		TodoID:         "feature-1:backend_implementation:scenario:scenario-1",
+		GitRevision:    "0123456789abcdef0123456789abcdef01234567",
+		Summary:        "Implemented and verified the recovery scenario.",
+		EvidenceRefs:   []string{"git:0123456789abcdef0123456789abcdef01234567#evidence:backend/handler.go"},
+	}
+	command, err := contract.NewCommand("development-agent", 9, payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := contract.DecodeCommandPayload(command.Type, command.Payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(decoded, &payload) {
+		t.Fatalf("development Todo payload changed during command decode: got %#v, want %#v", decoded, &payload)
+	}
+}
+
 func TestFeatureRecordSourcesSurviveStrictCommandDecode(t *testing.T) {
 	sourceIDs := []string{"conversation://conversation-1/message/message-1", "attachment://attachment-1"}
 	payload := contract.FeatureDiscoveryReplacePayload{

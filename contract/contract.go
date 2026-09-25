@@ -23,6 +23,7 @@ const (
 	CommandFeatureDiscoveryReplace = "feature.discovery.replace"
 	CommandFeatureConfirm          = "feature.confirm"
 	CommandFeatureDeliveryStart    = "feature.delivery.start"
+	CommandDevelopmentTodoComplete = "development_todo.complete"
 	CommandUnitInteractionComplete = "delivery_unit.interaction.complete"
 	CommandUnitModelComplete       = "delivery_unit.model.complete"
 	CommandUnitModelVerify         = "delivery_unit.model.verify"
