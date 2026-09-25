@@ -2,6 +2,7 @@ package contract_test
 
 import (
 	"encoding/json"
+	"reflect"
 	"testing"
 
 	"github.com/domainry/domainry-delivery-sdk/contract"
@@ -51,6 +52,30 @@ func TestTypedPayloadValidationDoesNotInventDomainRequirements(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatalf("an intermediate discovery draft was rejected by the SDK transport contract: %v", err)
+	}
+}
+
+func TestFeatureRecordSourcesSurviveStrictCommandDecode(t *testing.T) {
+	sourceIDs := []string{"conversation://conversation-1/message/message-1", "attachment://attachment-1"}
+	payload := contract.FeatureDiscoveryReplacePayload{
+		FeatureID: "feature-1", Code: "F-001", BaselineProductRevision: 1,
+		Specification: contract.FeatureSpecification{
+			Scenarios:  []contract.FeatureScenario{{ID: "scenario-1", SourceIDs: sourceIDs}},
+			Impacts:    []contract.FeatureImpact{{ID: "impact-1", SourceIDs: sourceIDs}},
+			Acceptance: []contract.FeatureAcceptanceScenario{{ID: "acceptance-1", SourceIDs: sourceIDs}},
+		},
+		Source: contract.FeatureSource{ConversationID: "conversation-1", RunID: "run-1", SourceIDs: sourceIDs},
+	}
+	command, err := contract.NewCommand("client-1", 0, payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := contract.DecodeCommandPayload(command.Type, command.Payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(decoded, &payload) {
+		t.Fatalf("Feature sources changed during command decode: got %#v, want %#v", decoded, &payload)
 	}
 }
 
