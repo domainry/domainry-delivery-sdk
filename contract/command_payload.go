@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 )
 
@@ -59,6 +60,29 @@ func (ProductFrontendCompletePayload) CommandType() string {
 }
 func (payload ProductFrontendCompletePayload) Validate() error {
 	return requireText(payload.CodeRevision, payload.ArtifactRef, payload.DesignContractRef, payload.LoginEntry, payload.ShellEntry, payload.PreviewEntry)
+}
+
+type ProductFrontendApprovePayload struct {
+	CodeRevision string `json:"code_revision"`
+}
+
+func (ProductFrontendApprovePayload) CommandType() string {
+	return CommandProductFrontendApprove
+}
+func (payload ProductFrontendApprovePayload) Validate() error {
+	return requireText(payload.CodeRevision)
+}
+
+type ProductFrontendRevisePayload struct {
+	CodeRevision string `json:"code_revision"`
+	Feedback     string `json:"feedback"`
+}
+
+func (ProductFrontendRevisePayload) CommandType() string {
+	return CommandProductFrontendRevise
+}
+func (payload ProductFrontendRevisePayload) Validate() error {
+	return requireText(payload.CodeRevision, payload.Feedback)
 }
 
 type ProductFoundationStartPayload struct {
@@ -385,6 +409,8 @@ var payloadFactories = map[string]func() CommandPayload{
 	CommandProductDelete:           func() CommandPayload { return &ProductDeletePayload{} },
 	CommandProductFrontendStart:    func() CommandPayload { return &ProductFrontendStartPayload{} },
 	CommandProductFrontendComplete: func() CommandPayload { return &ProductFrontendCompletePayload{} },
+	CommandProductFrontendApprove:  func() CommandPayload { return &ProductFrontendApprovePayload{} },
+	CommandProductFrontendRevise:   func() CommandPayload { return &ProductFrontendRevisePayload{} },
 	CommandProductFoundationStart:  func() CommandPayload { return &ProductFoundationStartPayload{} },
 	CommandProductFoundationFinish: func() CommandPayload { return &ProductFoundationCompletePayload{} },
 	CommandProductFoundationFail:   func() CommandPayload { return &ProductFoundationFailPayload{} },
@@ -409,6 +435,18 @@ var payloadFactories = map[string]func() CommandPayload{
 	CommandReleaseApprove:          func() CommandPayload { return &ReleaseApprovePayload{} },
 	CommandReleaseDeployResult:     func() CommandPayload { return &ReleaseDeployResultPayload{} },
 	CommandReleaseReconcile:        func() CommandPayload { return &ReleaseReconcilePayload{} },
+}
+
+// CommandTypes returns every command accepted by the public Delivery contract
+// in stable order so hosts can verify that their domain catalog does not drift
+// from transport validation.
+func CommandTypes() []string {
+	commands := make([]string, 0, len(payloadFactories))
+	for command := range payloadFactories {
+		commands = append(commands, command)
+	}
+	slices.Sort(commands)
+	return commands
 }
 
 // NewCommand builds a command from a typed payload and validates the complete

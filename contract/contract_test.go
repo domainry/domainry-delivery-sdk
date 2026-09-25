@@ -55,6 +55,26 @@ func TestTypedPayloadValidationDoesNotInventDomainRequirements(t *testing.T) {
 	}
 }
 
+func TestFrontendReviewCommandsRoundTripThroughThePublicContract(t *testing.T) {
+	payloads := []contract.CommandPayload{
+		&contract.ProductFrontendApprovePayload{CodeRevision: "git:frontend"},
+		&contract.ProductFrontendRevisePayload{CodeRevision: "git:frontend", Feedback: "Restore the missing empty state."},
+	}
+	for index, payload := range payloads {
+		command, err := contract.NewCommand("frontend-review", uint64(index+1), payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		decoded, err := contract.DecodeCommandPayload(command.Type, command.Payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(decoded, payload) {
+			t.Fatalf("frontend review payload changed during command decode: got %#v, want %#v", decoded, payload)
+		}
+	}
+}
+
 func TestFeatureRecordSourcesSurviveStrictCommandDecode(t *testing.T) {
 	sourceIDs := []string{"conversation://conversation-1/message/message-1", "attachment://attachment-1"}
 	payload := contract.FeatureDiscoveryReplacePayload{

@@ -14,6 +14,8 @@ const (
 	CommandProductDelete           = "product.delete"
 	CommandProductFrontendStart    = "product.engineering.frontend.start"
 	CommandProductFrontendComplete = "product.engineering.frontend.complete"
+	CommandProductFrontendApprove  = "product.engineering.frontend.approve"
+	CommandProductFrontendRevise   = "product.engineering.frontend.revise"
 	CommandProductFoundationStart  = "product.engineering.foundation.started"
 	CommandProductFoundationFinish = "product.engineering.foundation.completed"
 	CommandProductFoundationFail   = "product.engineering.foundation.failed"
