@@ -240,6 +240,39 @@ type DevelopmentTodoCompletePayload struct {
 	EvidenceRefs   []string `json:"evidence_refs"`
 }
 
+type DevelopmentTodoInitializeItem struct {
+	Phase      DeliveryUnitPhase `json:"phase"`
+	Category   string            `json:"category"`
+	SourceKind string            `json:"source_kind"`
+	SourceID   string            `json:"source_id"`
+	Title      string            `json:"title"`
+	Detail     string            `json:"detail"`
+}
+
+type DevelopmentTodosInitializePayload struct {
+	DeliveryUnitID string                          `json:"delivery_unit_id"`
+	Todos          []DevelopmentTodoInitializeItem `json:"todos"`
+}
+
+func (DevelopmentTodosInitializePayload) CommandType() string {
+	return CommandDevelopmentTodosInit
+}
+
+func (payload DevelopmentTodosInitializePayload) Validate() error {
+	if err := requireText(payload.DeliveryUnitID); err != nil {
+		return err
+	}
+	if len(payload.Todos) == 0 {
+		return fmt.Errorf("todos are required")
+	}
+	for _, todo := range payload.Todos {
+		if err := requireText(string(todo.Phase), todo.Category, todo.SourceKind, todo.SourceID, todo.Title, todo.Detail); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (DevelopmentTodoCompletePayload) CommandType() string {
 	return CommandDevelopmentTodoComplete
 }
@@ -445,6 +478,7 @@ var payloadFactories = map[string]func() CommandPayload{
 	CommandFeatureDiscoveryReplace: func() CommandPayload { return &FeatureDiscoveryReplacePayload{} },
 	CommandFeatureConfirm:          func() CommandPayload { return &FeatureConfirmPayload{} },
 	CommandFeatureDeliveryStart:    func() CommandPayload { return &FeatureDeliveryStartPayload{} },
+	CommandDevelopmentTodosInit:    func() CommandPayload { return &DevelopmentTodosInitializePayload{} },
 	CommandDevelopmentTodoComplete: func() CommandPayload { return &DevelopmentTodoCompletePayload{} },
 	CommandUnitInteractionComplete: func() CommandPayload { return &DeliveryUnitInteractionCompletePayload{} },
 	CommandUnitModelComplete:       func() CommandPayload { return &DeliveryUnitModelCompletePayload{} },

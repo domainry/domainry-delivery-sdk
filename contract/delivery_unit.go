@@ -30,7 +30,9 @@ type DevelopmentTodoStatus string
 
 type DevelopmentTodo struct {
 	ID         string                    `json:"id"`
+	Sequence   int                       `json:"sequence"`
 	Phase      DeliveryUnitPhase         `json:"phase"`
+	Category   string                    `json:"category"`
 	SourceKind string                    `json:"source_kind"`
 	SourceID   string                    `json:"source_id"`
 	Title      string                    `json:"title"`

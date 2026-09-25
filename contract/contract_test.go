@@ -96,6 +96,27 @@ func TestDevelopmentTodoCompletionRoundTripsThroughThePublicContract(t *testing.
 	}
 }
 
+func TestDevelopmentTodosInitializeAsOneOrderedBatch(t *testing.T) {
+	payload := contract.DevelopmentTodosInitializePayload{
+		DeliveryUnitID: "feature-1",
+		Todos: []contract.DevelopmentTodoInitializeItem{
+			{Phase: "interaction_modeling", Category: "business_flow", SourceKind: "scenario", SourceID: "scenario-1", Title: "Clarify recovery flow", Detail: "Model the recovery interaction."},
+			{Phase: "backend_implementation", Category: "business_flow", SourceKind: "scenario", SourceID: "scenario-1", Title: "Implement recovery", Detail: "Implement and verify recovery."},
+		},
+	}
+	command, err := contract.NewCommand("development-agent", 1, payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := contract.DecodeCommandPayload(command.Type, command.Payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(decoded, &payload) {
+		t.Fatalf("development Todo batch changed during command decode: got %#v, want %#v", decoded, &payload)
+	}
+}
+
 func TestFeatureRecordSourcesSurviveStrictCommandDecode(t *testing.T) {
 	sourceIDs := []string{"conversation://conversation-1/message/message-1", "attachment://attachment-1"}
 	payload := contract.FeatureDiscoveryReplacePayload{
