@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 
 	deliverysdk "github.com/domainry/domainry-delivery-sdk"
@@ -86,6 +87,51 @@ func (binding *Binding) DispatchProduct(ctx context.Context, workspaceID, produc
 	return response, err
 }
 
+func (binding *Binding) AppendFeatureMessage(ctx context.Context, workspaceID, productID, featureID string, input deliverysdk.FeatureMessageAppend) (deliverysdk.FeatureMessage, error) {
+	var response deliverysdk.FeatureMessage
+	err := binding.doJSON(ctx, http.MethodPost, featurePath(workspaceID, productID, featureID)+"/messages", input, &response)
+	return response, err
+}
+
+func (binding *Binding) ListFeatureMessages(ctx context.Context, workspaceID, productID, featureID, cursor string, limit int) (deliverysdk.FeatureMessagesPage, error) {
+	query := url.Values{}
+	if cursor != "" {
+		query.Set("cursor", cursor)
+	}
+	if limit > 0 {
+		query.Set("limit", strconv.Itoa(limit))
+	}
+	var response deliverysdk.FeatureMessagesPage
+	err := binding.doJSON(ctx, http.MethodGet, featurePath(workspaceID, productID, featureID)+"/messages?"+query.Encode(), nil, &response)
+	return response, err
+}
+
+func (binding *Binding) UploadFeatureAttachment(ctx context.Context, workspaceID, productID, featureID string, input deliverysdk.FeatureAttachmentUpload) (deliverysdk.FeatureAttachment, error) {
+	var response deliverysdk.FeatureAttachment
+	err := binding.doJSON(ctx, http.MethodPost, featurePath(workspaceID, productID, featureID)+"/attachments", input, &response)
+	return response, err
+}
+
+func (binding *Binding) ListFeatureAttachments(ctx context.Context, workspaceID, productID, featureID string) ([]deliverysdk.FeatureAttachment, error) {
+	var response struct {
+		Data []deliverysdk.FeatureAttachment `json:"data"`
+	}
+	err := binding.doJSON(ctx, http.MethodGet, featurePath(workspaceID, productID, featureID)+"/attachments", nil, &response)
+	return response.Data, err
+}
+
+func (binding *Binding) DownloadFeatureAttachment(ctx context.Context, workspaceID, productID, featureID, attachmentID string) (deliverysdk.FeatureAttachmentDownload, error) {
+	var response deliverysdk.FeatureAttachmentDownload
+	err := binding.doJSON(ctx, http.MethodGet, featurePath(workspaceID, productID, featureID)+"/attachments/"+url.PathEscape(attachmentID), nil, &response)
+	return response, err
+}
+
+func (binding *Binding) RemoveFeatureAttachment(ctx context.Context, workspaceID, productID, featureID, attachmentID string, input deliverysdk.FeatureAttachmentRemove) (deliverysdk.FeatureAttachment, error) {
+	var response deliverysdk.FeatureAttachment
+	err := binding.doJSON(ctx, http.MethodDelete, featurePath(workspaceID, productID, featureID)+"/attachments/"+url.PathEscape(attachmentID), input, &response)
+	return response, err
+}
+
 func (binding *Binding) StartDelivery(ctx context.Context, workspaceID, productID, deliveryRunID string, command deliverysdk.Command) (deliverysdk.DeliveryStartResult, error) {
 	var response deliverysdk.DeliveryStartResult
 	path := productPath(workspaceID, productID) + "/delivery-runs/" + url.PathEscape(deliveryRunID)
@@ -149,19 +195,13 @@ func (binding *Binding) doJSON(ctx context.Context, method, path string, input, 
 	return binding.do(request, output)
 }
 
-func (binding *Binding) authorize(ctx context.Context, request *http.Request) {
-	if token, ok := deliverysdk.AccessTokenFromContext(ctx); ok {
-		request.Header.Set("Authorization", "Bearer "+token)
-	}
-}
-
 func (binding *Binding) do(request *http.Request, output any) error {
 	response, err := binding.client.Do(request)
 	if err != nil {
 		return err
 	}
 	defer response.Body.Close()
-	decoder := json.NewDecoder(io.LimitReader(response.Body, 4<<20))
+	decoder := json.NewDecoder(io.LimitReader(response.Body, 8<<20))
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
 		return decodeErrorWithDecoder(response.StatusCode, decoder)
 	}
@@ -172,10 +212,6 @@ func (binding *Binding) do(request *http.Request, output any) error {
 		return &deliverysdk.Error{Code: "remote_response_invalid", Message: "Delivery SaaS returned an invalid response."}
 	}
 	return nil
-}
-
-func decodeError(response *http.Response) error {
-	return decodeErrorWithDecoder(response.StatusCode, json.NewDecoder(io.LimitReader(response.Body, 4<<20)))
 }
 
 func decodeErrorWithDecoder(statusCode int, decoder *json.Decoder) error {
@@ -196,6 +232,10 @@ func productPath(workspaceID, productID string) string {
 
 func deliveryRunPath(workspaceID, deliveryRunID string) string {
 	return workspacePath(workspaceID) + "/delivery-runs/" + url.PathEscape(deliveryRunID)
+}
+
+func featurePath(workspaceID, productID, featureID string) string {
+	return productPath(workspaceID, productID) + "/features/" + url.PathEscape(featureID)
 }
 
 var _ deliverysdk.Binding = (*Binding)(nil)

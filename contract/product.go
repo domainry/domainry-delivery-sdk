@@ -1,7 +1,5 @@
 package contract
 
-import "time"
-
 type ProductStatus string
 
 const (
@@ -47,8 +45,8 @@ type Product struct {
 	CurrentDeployment         *ProductDeployment `json:"current_deployment,omitempty"`
 	Revisions                 []ProductRevision  `json:"revisions"`
 	Features                  []Feature          `json:"features"`
-	CreatedAt                 time.Time          `json:"created_at"`
-	UpdatedAt                 time.Time          `json:"updated_at"`
+	CreatedAt                 int64              `json:"created_at"`
+	UpdatedAt                 int64              `json:"updated_at"`
 }
 
 // ProductEngineering tracks the one-time technical project initialization
@@ -62,9 +60,9 @@ type ProductEngineering struct {
 	ShellEntry                   string            `json:"shell_entry,omitempty"`
 	PreviewEntry                 string            `json:"preview_entry,omitempty"`
 	FrontendStartedBy            string            `json:"frontend_started_by,omitempty"`
-	FrontendStartedAt            *time.Time        `json:"frontend_started_at,omitempty"`
+	FrontendStartedAt            *int64            `json:"frontend_started_at,omitempty"`
 	FrontendCompletedBy          string            `json:"frontend_completed_by,omitempty"`
-	FrontendCompletedAt          *time.Time        `json:"frontend_completed_at,omitempty"`
+	FrontendCompletedAt          *int64            `json:"frontend_completed_at,omitempty"`
 	ApplicationDeliverySHA256    string            `json:"application_delivery_sha256,omitempty"`
 	FoundationReleaseSHA256      string            `json:"foundation_release_sha256,omitempty"`
 	FoundationPackageSHA256      string            `json:"foundation_package_sha256,omitempty"`
@@ -75,9 +73,9 @@ type ProductEngineering struct {
 	FoundationVerificationSHA256 string            `json:"foundation_verification_sha256,omitempty"`
 	IdentityBaselineResult       string            `json:"identity_baseline_result,omitempty"`
 	FoundationStartedBy          string            `json:"foundation_started_by,omitempty"`
-	FoundationStartedAt          *time.Time        `json:"foundation_started_at,omitempty"`
+	FoundationStartedAt          *int64            `json:"foundation_started_at,omitempty"`
 	FoundationCompletedBy        string            `json:"foundation_completed_by,omitempty"`
-	FoundationCompletedAt        *time.Time        `json:"foundation_completed_at,omitempty"`
+	FoundationCompletedAt        *int64            `json:"foundation_completed_at,omitempty"`
 	FoundationFailureCode        string            `json:"foundation_failure_code,omitempty"`
 	FoundationFailureMessage     string            `json:"foundation_failure_message,omitempty"`
 }
@@ -86,12 +84,12 @@ type ProductEngineering struct {
 // installed Product release. It is copied only from a successful deployment
 // receipt so clients never infer a public URL from an environment identifier.
 type ProductDeployment struct {
-	ReleaseID      string    `json:"release_id"`
-	Version        string    `json:"version"`
-	EnvironmentRef string    `json:"environment_ref"`
-	LaunchURL      string    `json:"launch_url"`
-	ReceiptRef     string    `json:"receipt_ref"`
-	DeployedAt     time.Time `json:"deployed_at"`
+	ReleaseID      string `json:"release_id"`
+	Version        string `json:"version"`
+	EnvironmentRef string `json:"environment_ref"`
+	LaunchURL      string `json:"launch_url"`
+	ReceiptRef     string `json:"receipt_ref"`
+	DeployedAt     int64  `json:"deployed_at"`
 }
 
 type ProductRevision struct {
@@ -107,7 +105,7 @@ type ProductRevision struct {
 	DefinitionRef   string            `json:"definition_ref,omitempty"`
 	ModelSHA256     string            `json:"model_sha256,omitempty"`
 	CreatedBy       string            `json:"created_by"`
-	CreatedAt       time.Time         `json:"created_at"`
+	CreatedAt       int64             `json:"created_at"`
 }
 
 type ProductRevisionContent struct {
@@ -320,13 +318,13 @@ type Feature struct {
 	CurrentRevision    uint64             `json:"current_revision"`
 	ConfirmedRevision  uint64             `json:"confirmed_revision,omitempty"`
 	DeliverySequence   uint64             `json:"delivery_sequence,omitempty"`
-	QueuedAt           *time.Time         `json:"queued_at,omitempty"`
+	QueuedAt           *int64             `json:"queued_at,omitempty"`
 	DeliveryRunID      string             `json:"delivery_run_id,omitempty"`
 	InstalledReleaseID string             `json:"installed_release_id,omitempty"`
 	Draft              *FeatureDraftState `json:"draft,omitempty"`
 	Revisions          []FeatureRevision  `json:"revisions"`
-	CreatedAt          time.Time          `json:"created_at"`
-	UpdatedAt          time.Time          `json:"updated_at"`
+	CreatedAt          int64              `json:"created_at"`
+	UpdatedAt          int64              `json:"updated_at"`
 }
 
 // FeatureDraftState is the mutable product-discovery workspace for one Feature.
@@ -345,7 +343,7 @@ type FeatureDraftState struct {
 	NextQuestion            string               `json:"next_question"`
 	Sources                 []FeatureSource      `json:"sources"`
 	UpdatedBy               string               `json:"updated_by"`
-	UpdatedAt               time.Time            `json:"updated_at"`
+	UpdatedAt               int64                `json:"updated_at"`
 }
 
 type FeatureRevision struct {
@@ -360,7 +358,7 @@ type FeatureRevision struct {
 	Readiness               FeatureReadiness     `json:"readiness"`
 	Sources                 []FeatureSource      `json:"sources"`
 	CreatedBy               string               `json:"created_by"`
-	CreatedAt               time.Time            `json:"created_at"`
+	CreatedAt               int64                `json:"created_at"`
 }
 
 // FeatureDecision records an explicit business choice, the alternatives the PM

@@ -61,6 +61,7 @@ func TestDescriptorRequiresRuntimeAudienceAndEveryCapability(t *testing.T) {
 		RuntimeID:       "runtime-dev",
 		Capabilities: contract.Capabilities{
 			ProductRead: true, ProductCommand: true,
+			ConversationArchive: true, FeatureAttachment: true,
 			DeliveryRunRead: true, DeliveryRunCommand: true, AgentContext: true,
 		},
 		SupportedLocales: []string{"en", "zh"},

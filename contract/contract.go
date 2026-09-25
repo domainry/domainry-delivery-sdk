@@ -122,11 +122,13 @@ const (
 )
 
 type Capabilities struct {
-	ProductRead        bool `json:"product_read"`
-	ProductCommand     bool `json:"product_command"`
-	DeliveryRunRead    bool `json:"delivery_run_read"`
-	DeliveryRunCommand bool `json:"delivery_run_command"`
-	AgentContext       bool `json:"agent_context"`
+	ProductRead         bool `json:"product_read"`
+	ProductCommand      bool `json:"product_command"`
+	ConversationArchive bool `json:"conversation_archive"`
+	FeatureAttachment   bool `json:"feature_attachment"`
+	DeliveryRunRead     bool `json:"delivery_run_read"`
+	DeliveryRunCommand  bool `json:"delivery_run_command"`
+	AgentContext        bool `json:"agent_context"`
 }
 
 type Descriptor struct {
@@ -148,7 +150,7 @@ func (descriptor Descriptor) Validate() error {
 		return fmt.Errorf("Delivery descriptor runtime identity is required")
 	}
 	capabilities := descriptor.Capabilities
-	if !capabilities.ProductRead || !capabilities.ProductCommand || !capabilities.DeliveryRunRead || !capabilities.DeliveryRunCommand || !capabilities.AgentContext {
+	if !capabilities.ProductRead || !capabilities.ProductCommand || !capabilities.ConversationArchive || !capabilities.FeatureAttachment || !capabilities.DeliveryRunRead || !capabilities.DeliveryRunCommand || !capabilities.AgentContext {
 		return fmt.Errorf("Delivery descriptor is missing a required capability")
 	}
 	if len(descriptor.SupportedLocales) == 0 || descriptor.SupportedLocales[0] != "en" {
@@ -172,6 +174,12 @@ type Binding interface {
 	GetProduct(context.Context, string, string) (ProductProjection, error)
 	ProductAgentContext(context.Context, string, string) (ProductAgentContext, error)
 	DispatchProduct(context.Context, string, string, Command) (ProductProjection, error)
+	AppendFeatureMessage(context.Context, string, string, string, FeatureMessageAppend) (FeatureMessage, error)
+	ListFeatureMessages(context.Context, string, string, string, string, int) (FeatureMessagesPage, error)
+	UploadFeatureAttachment(context.Context, string, string, string, FeatureAttachmentUpload) (FeatureAttachment, error)
+	ListFeatureAttachments(context.Context, string, string, string) ([]FeatureAttachment, error)
+	DownloadFeatureAttachment(context.Context, string, string, string, string) (FeatureAttachmentDownload, error)
+	RemoveFeatureAttachment(context.Context, string, string, string, string, FeatureAttachmentRemove) (FeatureAttachment, error)
 	StartDelivery(context.Context, string, string, string, Command) (DeliveryStartResult, error)
 	ListDeliveryRuns(context.Context, string, string) ([]DeliveryRunProjection, error)
 	GetDeliveryRun(context.Context, string, string) (DeliveryRunProjection, error)

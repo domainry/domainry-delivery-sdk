@@ -20,6 +20,13 @@ type ActorKind = contract.ActorKind
 type Session = contract.Session
 type ProductProjection = contract.ProductProjection
 type ProductAgentContext = contract.ProductAgentContext
+type FeatureMessage = contract.FeatureMessage
+type FeatureMessageAppend = contract.FeatureMessageAppend
+type FeatureMessagesPage = contract.FeatureMessagesPage
+type FeatureAttachment = contract.FeatureAttachment
+type FeatureAttachmentUpload = contract.FeatureAttachmentUpload
+type FeatureAttachmentRemove = contract.FeatureAttachmentRemove
+type FeatureAttachmentDownload = contract.FeatureAttachmentDownload
 type DeliveryRunProjection = contract.DeliveryRunProjection
 type DeliveryRunAgentContext = contract.DeliveryRunAgentContext
 type DeliveryStartResult = contract.DeliveryStartResult
@@ -39,6 +46,8 @@ const (
 	PermissionDeploymentRecord = contract.PermissionDeploymentRecord
 )
 
+const MaxFeatureAttachmentBytes = contract.MaxFeatureAttachmentBytes
+
 func NewDescriptor(mode DeploymentMode, runtimeID string, locales []string) Descriptor {
 	return Descriptor{
 		ProtocolVersion: ProtocolVersionV1,
@@ -46,6 +55,7 @@ func NewDescriptor(mode DeploymentMode, runtimeID string, locales []string) Desc
 		RuntimeID:       strings.TrimSpace(runtimeID),
 		Capabilities: Capabilities{
 			ProductRead: true, ProductCommand: true,
+			ConversationArchive: true, FeatureAttachment: true,
 			DeliveryRunRead: true, DeliveryRunCommand: true, AgentContext: true,
 		},
 		SupportedLocales: append([]string(nil), locales...),

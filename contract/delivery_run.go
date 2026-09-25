@@ -1,9 +1,5 @@
 package contract
 
-import (
-	"time"
-)
-
 type Stage string
 
 const (
@@ -59,8 +55,8 @@ type DeliveryRun struct {
 	ReleaseChecks           []ReleaseCheck             `json:"release_checks"`
 	Releases                []Release                  `json:"releases"`
 	Activity                []ActivityEvent            `json:"activity"`
-	CreatedAt               time.Time                  `json:"created_at"`
-	UpdatedAt               time.Time                  `json:"updated_at"`
+	CreatedAt               int64                      `json:"created_at"`
+	UpdatedAt               int64                      `json:"updated_at"`
 }
 
 // ExecutableProductRevision is the complete runtime definition produced by RD
@@ -74,7 +70,7 @@ type ExecutableProductRevision struct {
 	CodeRevision   string                 `json:"code_revision"`
 	ModelSHA256    string                 `json:"model_sha256"`
 	RecordedBy     string                 `json:"recorded_by"`
-	RecordedAt     time.Time              `json:"recorded_at"`
+	RecordedAt     int64                  `json:"recorded_at"`
 }
 
 type FeatureSnapshot struct {
@@ -138,7 +134,7 @@ type QualityRun struct {
 	EvidenceRefs []string    `json:"evidence_refs"`
 	FailureOwner string      `json:"failure_owner,omitempty"`
 	ExecutedBy   string      `json:"executed_by"`
-	ExecutedAt   time.Time   `json:"executed_at"`
+	ExecutedAt   int64       `json:"executed_at"`
 }
 
 type AcceptanceCase struct {
@@ -158,7 +154,7 @@ type AcceptanceConfirmation struct {
 	EvidenceRefs     []string    `json:"evidence_refs"`
 	FailureOwner     string      `json:"failure_owner,omitempty"`
 	ConfirmedBy      string      `json:"confirmed_by"`
-	ConfirmedAt      time.Time   `json:"confirmed_at"`
+	ConfirmedAt      int64       `json:"confirmed_at"`
 }
 
 type ReleaseStatus string
@@ -185,8 +181,8 @@ type DeploymentAttempt struct {
 	EnvironmentRef string            `json:"environment_ref"`
 	LaunchURL      string            `json:"launch_url,omitempty"`
 	ReceiptRef     string            `json:"receipt_ref,omitempty"`
-	StartedAt      time.Time         `json:"started_at"`
-	ResolvedAt     *time.Time        `json:"resolved_at,omitempty"`
+	StartedAt      int64             `json:"started_at"`
+	ResolvedAt     *int64            `json:"resolved_at,omitempty"`
 }
 
 type Release struct {
@@ -199,9 +195,9 @@ type Release struct {
 	EnvironmentRef     string             `json:"environment_ref"`
 	Status             ReleaseStatus      `json:"status"`
 	ApprovedBy         string             `json:"approved_by,omitempty"`
-	ApprovedAt         *time.Time         `json:"approved_at,omitempty"`
+	ApprovedAt         *int64             `json:"approved_at,omitempty"`
 	DeploymentAttempt  *DeploymentAttempt `json:"deployment_attempt,omitempty"`
-	CreatedAt          time.Time          `json:"created_at"`
+	CreatedAt          int64              `json:"created_at"`
 }
 
 type ReleaseCheckStatus string
@@ -221,16 +217,16 @@ type ReleaseCheck struct {
 	Note           string             `json:"note,omitempty"`
 	EvidenceRefs   []string           `json:"evidence_refs"`
 	UpdatedBy      string             `json:"updated_by,omitempty"`
-	UpdatedAt      *time.Time         `json:"updated_at,omitempty"`
+	UpdatedAt      *int64             `json:"updated_at,omitempty"`
 }
 
 type ActivityEvent struct {
-	ID         string    `json:"id"`
-	Kind       string    `json:"kind"`
-	Title      string    `json:"title"`
-	Detail     string    `json:"detail"`
-	ActorID    string    `json:"actor_id"`
-	OccurredAt time.Time `json:"occurred_at"`
+	ID         string `json:"id"`
+	Kind       string `json:"kind"`
+	Title      string `json:"title"`
+	Detail     string `json:"detail"`
+	ActorID    string `json:"actor_id"`
+	OccurredAt int64  `json:"occurred_at"`
 }
 
 type AgentContext struct {
