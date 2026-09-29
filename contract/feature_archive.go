@@ -65,3 +65,8 @@ type FeatureAttachmentDownload struct {
 	Attachment FeatureAttachment `json:"attachment"`
 	Data       string            `json:"data"`
 }
+
+type AcceptanceAttachment = FeatureAttachment
+type AcceptanceAttachmentUpload = FeatureAttachmentUpload
+type AcceptanceAttachmentRemove = FeatureAttachmentRemove
+type AcceptanceAttachmentDownload = FeatureAttachmentDownload

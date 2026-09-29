@@ -55,13 +55,18 @@ func TestTypedPayloadValidationDoesNotInventDomainRequirements(t *testing.T) {
 	}
 }
 
-func TestFrontendReviewCommandsRoundTripThroughThePublicContract(t *testing.T) {
+func TestAcceptanceLoopCommandsRoundTripThroughThePublicContract(t *testing.T) {
 	payloads := []contract.CommandPayload{
-		&contract.ProductFrontendApprovePayload{CodeRevision: "git:frontend"},
-		&contract.ProductFrontendRevisePayload{CodeRevision: "git:frontend", Feedback: "Restore the missing empty state."},
+		&contract.AcceptanceEnvironmentReadyPayload{GitRevision: "git:accepted", EnvironmentRef: "acceptance://run-1", RuntimeURL: "http://127.0.0.1:4173"},
+		&contract.AcceptanceBugReportPayload{GitRevision: "git:accepted", Title: "State disappears", Description: "The state disappears after navigation.", Expected: "State remains visible.", Actual: "State returns to pending.", Severity: "major"},
+		&contract.AcceptanceBugTriagePayload{BugID: "bug-1", Outcome: "reproduced", Owner: "frontend", DeliveryUnitID: "feature-1", Note: "Reproduced.", EvidenceRefs: []string{"git:git:accepted#evidence:triage.md"}},
+		&contract.AcceptanceBugFixReadyPayload{BugID: "bug-1", GitRevision: "git:fixed", EvidenceRefs: []string{"git:git:fixed#evidence:fix.md"}},
+		&contract.AcceptanceBugResolutionPayload{BugID: "bug-1", Note: "Retest passed."},
+		&contract.AcceptanceBugReopenPayload{BugID: "bug-1", Note: "Still failing."},
+		&contract.AcceptanceConfirmPayload{GitRevision: "git:fixed", Note: "Acceptance complete."},
 	}
 	for index, payload := range payloads {
-		command, err := contract.NewCommand("frontend-review", uint64(index+1), payload)
+		command, err := contract.NewCommand("acceptance-loop", uint64(index+1), payload)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -70,7 +75,7 @@ func TestFrontendReviewCommandsRoundTripThroughThePublicContract(t *testing.T) {
 			t.Fatal(err)
 		}
 		if !reflect.DeepEqual(decoded, payload) {
-			t.Fatalf("frontend review payload changed during command decode: got %#v, want %#v", decoded, payload)
+			t.Fatalf("acceptance payload changed during command decode: got %#v, want %#v", decoded, payload)
 		}
 	}
 }
@@ -100,8 +105,23 @@ func TestDevelopmentTodosInitializeAsOneOrderedBatch(t *testing.T) {
 	payload := contract.DevelopmentTodosInitializePayload{
 		DeliveryUnitID: "feature-1",
 		Todos: []contract.DevelopmentTodoInitializeItem{
-			{Phase: "interaction_modeling", Category: "business_flow", SourceKind: "scenario", SourceID: "scenario-1", Title: "Clarify recovery flow", Detail: "Model the recovery interaction."},
-			{Phase: "backend_implementation", Category: "business_flow", SourceKind: "scenario", SourceID: "scenario-1", Title: "Implement recovery", Detail: "Implement and verify recovery."},
+			{
+				CapabilityID: "scenario-1-account-recovery",
+				Category:     "business_flow",
+				SourceKind:   "scenario",
+				SourceID:     "scenario-1",
+				Title:        "Recover an account",
+				Detail:       "Model, implement, verify, and test the account recovery capability.",
+				PhasePlan: []contract.DeliveryUnitPhase{
+					"interaction_modeling",
+					"domain_modeling",
+					"model_verification",
+					"backend_implementation",
+					"frontend_convergence",
+					"contract_verification",
+					"journey_testing",
+				},
+			},
 		},
 	}
 	command, err := contract.NewCommand("development-agent", 1, payload)

@@ -132,6 +132,24 @@ func (binding *Binding) RemoveFeatureAttachment(ctx context.Context, workspaceID
 	return response, err
 }
 
+func (binding *Binding) UploadAcceptanceAttachment(ctx context.Context, workspaceID, deliveryRunID string, input deliverysdk.AcceptanceAttachmentUpload) (deliverysdk.AcceptanceAttachment, error) {
+	var response deliverysdk.AcceptanceAttachment
+	err := binding.doJSON(ctx, http.MethodPost, deliveryRunPath(workspaceID, deliveryRunID)+"/acceptance-attachments", input, &response)
+	return response, err
+}
+
+func (binding *Binding) DownloadAcceptanceAttachment(ctx context.Context, workspaceID, deliveryRunID, attachmentID string) (deliverysdk.AcceptanceAttachmentDownload, error) {
+	var response deliverysdk.AcceptanceAttachmentDownload
+	err := binding.doJSON(ctx, http.MethodGet, deliveryRunPath(workspaceID, deliveryRunID)+"/acceptance-attachments/"+url.PathEscape(attachmentID), nil, &response)
+	return response, err
+}
+
+func (binding *Binding) RemoveAcceptanceAttachment(ctx context.Context, workspaceID, deliveryRunID, attachmentID string, input deliverysdk.AcceptanceAttachmentRemove) (deliverysdk.AcceptanceAttachment, error) {
+	var response deliverysdk.AcceptanceAttachment
+	err := binding.doJSON(ctx, http.MethodDelete, deliveryRunPath(workspaceID, deliveryRunID)+"/acceptance-attachments/"+url.PathEscape(attachmentID), input, &response)
+	return response, err
+}
+
 func (binding *Binding) StartDelivery(ctx context.Context, workspaceID, productID, deliveryRunID string, command deliverysdk.Command) (deliverysdk.DeliveryStartResult, error) {
 	var response deliverysdk.DeliveryStartResult
 	path := productPath(workspaceID, productID) + "/delivery-runs/" + url.PathEscape(deliveryRunID)

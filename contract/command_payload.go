@@ -62,29 +62,6 @@ func (payload ProductFrontendCompletePayload) Validate() error {
 	return requireText(payload.CodeRevision, payload.ArtifactRef, payload.DesignContractRef, payload.LoginEntry, payload.ShellEntry, payload.PreviewEntry)
 }
 
-type ProductFrontendApprovePayload struct {
-	CodeRevision string `json:"code_revision"`
-}
-
-func (ProductFrontendApprovePayload) CommandType() string {
-	return CommandProductFrontendApprove
-}
-func (payload ProductFrontendApprovePayload) Validate() error {
-	return requireText(payload.CodeRevision)
-}
-
-type ProductFrontendRevisePayload struct {
-	CodeRevision string `json:"code_revision"`
-	Feedback     string `json:"feedback"`
-}
-
-func (ProductFrontendRevisePayload) CommandType() string {
-	return CommandProductFrontendRevise
-}
-func (payload ProductFrontendRevisePayload) Validate() error {
-	return requireText(payload.CodeRevision, payload.Feedback)
-}
-
 type ProductFoundationStartPayload struct {
 	ApplicationDeliverySHA256 string `json:"application_delivery_sha256"`
 	IdempotencyKey            string `json:"idempotency_key"`
@@ -241,12 +218,13 @@ type DevelopmentTodoCompletePayload struct {
 }
 
 type DevelopmentTodoInitializeItem struct {
-	Phase      DeliveryUnitPhase `json:"phase"`
-	Category   string            `json:"category"`
-	SourceKind string            `json:"source_kind"`
-	SourceID   string            `json:"source_id"`
-	Title      string            `json:"title"`
-	Detail     string            `json:"detail"`
+	CapabilityID string              `json:"capability_id"`
+	Category     string              `json:"category"`
+	SourceKind   string              `json:"source_kind"`
+	SourceID     string              `json:"source_id"`
+	Title        string              `json:"title"`
+	Detail       string              `json:"detail"`
+	PhasePlan    []DeliveryUnitPhase `json:"phase_plan"`
 }
 
 type DevelopmentTodosInitializePayload struct {
@@ -266,8 +244,16 @@ func (payload DevelopmentTodosInitializePayload) Validate() error {
 		return fmt.Errorf("todos are required")
 	}
 	for _, todo := range payload.Todos {
-		if err := requireText(string(todo.Phase), todo.Category, todo.SourceKind, todo.SourceID, todo.Title, todo.Detail); err != nil {
+		if len(todo.PhasePlan) == 0 {
+			return fmt.Errorf("phase_plan is required")
+		}
+		if err := requireText(todo.CapabilityID, todo.Category, todo.SourceKind, todo.SourceID, todo.Title, todo.Detail); err != nil {
 			return err
+		}
+		for _, phase := range todo.PhasePlan {
+			if err := requireText(string(phase)); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
@@ -369,21 +355,91 @@ func (payload QualityRecordPayload) Validate() error {
 	return requireText(payload.TestCaseID, payload.GitRevision, string(payload.Result), payload.Note)
 }
 
+type AcceptanceEnvironmentReadyPayload struct {
+	GitRevision    string `json:"git_revision"`
+	EnvironmentRef string `json:"environment_ref"`
+	RuntimeURL     string `json:"runtime_url"`
+}
+
+func (AcceptanceEnvironmentReadyPayload) CommandType() string {
+	return CommandAcceptanceEnvironmentReady
+}
+func (payload AcceptanceEnvironmentReadyPayload) Validate() error {
+	return requireText(payload.GitRevision, payload.EnvironmentRef, payload.RuntimeURL)
+}
+
+type AcceptanceBugReportPayload struct {
+	GitRevision  string   `json:"git_revision"`
+	Title        string   `json:"title"`
+	Description  string   `json:"description"`
+	Expected     string   `json:"expected"`
+	Actual       string   `json:"actual"`
+	Severity     string   `json:"severity"`
+	EvidenceRefs []string `json:"evidence_refs"`
+}
+
+func (AcceptanceBugReportPayload) CommandType() string { return CommandAcceptanceBugReport }
+func (payload AcceptanceBugReportPayload) Validate() error {
+	return requireText(payload.GitRevision, payload.Title, payload.Description, payload.Expected, payload.Actual, payload.Severity)
+}
+
+type AcceptanceBugTriagePayload struct {
+	BugID          string   `json:"bug_id"`
+	Outcome        string   `json:"outcome"`
+	Owner          string   `json:"owner"`
+	DeliveryUnitID string   `json:"delivery_unit_id"`
+	Note           string   `json:"note"`
+	EvidenceRefs   []string `json:"evidence_refs"`
+}
+
+func (AcceptanceBugTriagePayload) CommandType() string { return CommandAcceptanceBugTriage }
+func (payload AcceptanceBugTriagePayload) Validate() error {
+	if len(payload.EvidenceRefs) == 0 {
+		return fmt.Errorf("evidence_refs are required")
+	}
+	return requireText(payload.BugID, payload.Outcome, payload.Note)
+}
+
+type AcceptanceBugFixReadyPayload struct {
+	BugID        string   `json:"bug_id"`
+	GitRevision  string   `json:"git_revision"`
+	EvidenceRefs []string `json:"evidence_refs"`
+}
+
+func (AcceptanceBugFixReadyPayload) CommandType() string { return CommandAcceptanceBugFixReady }
+func (payload AcceptanceBugFixReadyPayload) Validate() error {
+	if len(payload.EvidenceRefs) == 0 {
+		return fmt.Errorf("evidence_refs are required")
+	}
+	return requireText(payload.BugID, payload.GitRevision)
+}
+
+type AcceptanceBugResolutionPayload struct {
+	BugID        string   `json:"bug_id"`
+	Note         string   `json:"note"`
+	EvidenceRefs []string `json:"evidence_refs"`
+}
+
+func (AcceptanceBugResolutionPayload) CommandType() string { return CommandAcceptanceBugResolve }
+func (payload AcceptanceBugResolutionPayload) Validate() error {
+	return requireText(payload.BugID, payload.Note)
+}
+
+type AcceptanceBugReopenPayload AcceptanceBugResolutionPayload
+
+func (AcceptanceBugReopenPayload) CommandType() string { return CommandAcceptanceBugReopen }
+func (payload AcceptanceBugReopenPayload) Validate() error {
+	return requireText(payload.BugID, payload.Note)
+}
+
 type AcceptanceConfirmPayload struct {
-	AcceptanceCaseID string      `json:"acceptance_case_id"`
-	GitRevision      string      `json:"git_revision"`
-	Result           CheckResult `json:"result"`
-	Note             string      `json:"note"`
-	EvidenceRefs     []string    `json:"evidence_refs"`
-	FailureOwner     string      `json:"failure_owner"`
+	GitRevision string `json:"git_revision"`
+	Note        string `json:"note"`
 }
 
 func (AcceptanceConfirmPayload) CommandType() string { return CommandAcceptanceConfirm }
 func (payload AcceptanceConfirmPayload) Validate() error {
-	if len(payload.EvidenceRefs) == 0 {
-		return fmt.Errorf("evidence_refs are required")
-	}
-	return requireText(payload.AcceptanceCaseID, payload.GitRevision, string(payload.Result), payload.Note)
+	return requireText(payload.GitRevision, payload.Note)
 }
 
 type ReleaseCheckInput struct {
@@ -465,38 +521,42 @@ func (payload ReleaseReconcilePayload) Validate() error {
 }
 
 var payloadFactories = map[string]func() CommandPayload{
-	CommandProductCreate:           func() CommandPayload { return &ProductCreatePayload{} },
-	CommandProductDelete:           func() CommandPayload { return &ProductDeletePayload{} },
-	CommandProductFrontendStart:    func() CommandPayload { return &ProductFrontendStartPayload{} },
-	CommandProductFrontendComplete: func() CommandPayload { return &ProductFrontendCompletePayload{} },
-	CommandProductFrontendApprove:  func() CommandPayload { return &ProductFrontendApprovePayload{} },
-	CommandProductFrontendRevise:   func() CommandPayload { return &ProductFrontendRevisePayload{} },
-	CommandProductFoundationStart:  func() CommandPayload { return &ProductFoundationStartPayload{} },
-	CommandProductFoundationFinish: func() CommandPayload { return &ProductFoundationCompletePayload{} },
-	CommandProductFoundationFail:   func() CommandPayload { return &ProductFoundationFailPayload{} },
-	CommandFeatureDiscoveryOpen:    func() CommandPayload { return &FeatureDiscoveryOpenPayload{} },
-	CommandFeatureDiscoveryReplace: func() CommandPayload { return &FeatureDiscoveryReplacePayload{} },
-	CommandFeatureConfirm:          func() CommandPayload { return &FeatureConfirmPayload{} },
-	CommandFeatureDeliveryStart:    func() CommandPayload { return &FeatureDeliveryStartPayload{} },
-	CommandDevelopmentTodosInit:    func() CommandPayload { return &DevelopmentTodosInitializePayload{} },
-	CommandDevelopmentTodoComplete: func() CommandPayload { return &DevelopmentTodoCompletePayload{} },
-	CommandUnitInteractionComplete: func() CommandPayload { return &DeliveryUnitInteractionCompletePayload{} },
-	CommandUnitModelComplete:       func() CommandPayload { return &DeliveryUnitModelCompletePayload{} },
-	CommandUnitModelVerify:         func() CommandPayload { return &DeliveryUnitModelVerifyPayload{} },
-	CommandUnitBackendComplete:     func() CommandPayload { return &DeliveryUnitBackendCompletePayload{} },
-	CommandUnitFrontendComplete:    func() CommandPayload { return &DeliveryUnitFrontendCompletePayload{} },
-	CommandUnitContractVerify:      func() CommandPayload { return &DeliveryUnitContractVerifyPayload{} },
-	CommandUnitGapReport:           func() CommandPayload { return &DeliveryUnitGapReportPayload{} },
-	CommandUnitJourneyComplete:     func() CommandPayload { return &DeliveryUnitJourneyCompletePayload{} },
-	CommandProductRevisionRecord:   func() CommandPayload { return &ProductRevisionRecordPayload{} },
-	CommandQualityRecord:           func() CommandPayload { return &QualityRecordPayload{} },
-	CommandAcceptanceConfirm:       func() CommandPayload { return &AcceptanceConfirmPayload{} },
-	CommandReleaseChecksReplace:    func() CommandPayload { return &ReleaseChecksReplacePayload{} },
-	CommandReleaseCheckRecord:      func() CommandPayload { return &ReleaseCheckRecordPayload{} },
-	CommandReleasePrepare:          func() CommandPayload { return &ReleasePreparePayload{} },
-	CommandReleaseApprove:          func() CommandPayload { return &ReleaseApprovePayload{} },
-	CommandReleaseDeployResult:     func() CommandPayload { return &ReleaseDeployResultPayload{} },
-	CommandReleaseReconcile:        func() CommandPayload { return &ReleaseReconcilePayload{} },
+	CommandProductCreate:              func() CommandPayload { return &ProductCreatePayload{} },
+	CommandProductDelete:              func() CommandPayload { return &ProductDeletePayload{} },
+	CommandProductFrontendStart:       func() CommandPayload { return &ProductFrontendStartPayload{} },
+	CommandProductFrontendComplete:    func() CommandPayload { return &ProductFrontendCompletePayload{} },
+	CommandProductFoundationStart:     func() CommandPayload { return &ProductFoundationStartPayload{} },
+	CommandProductFoundationFinish:    func() CommandPayload { return &ProductFoundationCompletePayload{} },
+	CommandProductFoundationFail:      func() CommandPayload { return &ProductFoundationFailPayload{} },
+	CommandFeatureDiscoveryOpen:       func() CommandPayload { return &FeatureDiscoveryOpenPayload{} },
+	CommandFeatureDiscoveryReplace:    func() CommandPayload { return &FeatureDiscoveryReplacePayload{} },
+	CommandFeatureConfirm:             func() CommandPayload { return &FeatureConfirmPayload{} },
+	CommandFeatureDeliveryStart:       func() CommandPayload { return &FeatureDeliveryStartPayload{} },
+	CommandDevelopmentTodosInit:       func() CommandPayload { return &DevelopmentTodosInitializePayload{} },
+	CommandDevelopmentTodoComplete:    func() CommandPayload { return &DevelopmentTodoCompletePayload{} },
+	CommandUnitInteractionComplete:    func() CommandPayload { return &DeliveryUnitInteractionCompletePayload{} },
+	CommandUnitModelComplete:          func() CommandPayload { return &DeliveryUnitModelCompletePayload{} },
+	CommandUnitModelVerify:            func() CommandPayload { return &DeliveryUnitModelVerifyPayload{} },
+	CommandUnitBackendComplete:        func() CommandPayload { return &DeliveryUnitBackendCompletePayload{} },
+	CommandUnitFrontendComplete:       func() CommandPayload { return &DeliveryUnitFrontendCompletePayload{} },
+	CommandUnitContractVerify:         func() CommandPayload { return &DeliveryUnitContractVerifyPayload{} },
+	CommandUnitGapReport:              func() CommandPayload { return &DeliveryUnitGapReportPayload{} },
+	CommandUnitJourneyComplete:        func() CommandPayload { return &DeliveryUnitJourneyCompletePayload{} },
+	CommandProductRevisionRecord:      func() CommandPayload { return &ProductRevisionRecordPayload{} },
+	CommandQualityRecord:              func() CommandPayload { return &QualityRecordPayload{} },
+	CommandAcceptanceEnvironmentReady: func() CommandPayload { return &AcceptanceEnvironmentReadyPayload{} },
+	CommandAcceptanceBugReport:        func() CommandPayload { return &AcceptanceBugReportPayload{} },
+	CommandAcceptanceBugTriage:        func() CommandPayload { return &AcceptanceBugTriagePayload{} },
+	CommandAcceptanceBugFixReady:      func() CommandPayload { return &AcceptanceBugFixReadyPayload{} },
+	CommandAcceptanceBugResolve:       func() CommandPayload { return &AcceptanceBugResolutionPayload{} },
+	CommandAcceptanceBugReopen:        func() CommandPayload { return &AcceptanceBugReopenPayload{} },
+	CommandAcceptanceConfirm:          func() CommandPayload { return &AcceptanceConfirmPayload{} },
+	CommandReleaseChecksReplace:       func() CommandPayload { return &ReleaseChecksReplacePayload{} },
+	CommandReleaseCheckRecord:         func() CommandPayload { return &ReleaseCheckRecordPayload{} },
+	CommandReleasePrepare:             func() CommandPayload { return &ReleasePreparePayload{} },
+	CommandReleaseApprove:             func() CommandPayload { return &ReleaseApprovePayload{} },
+	CommandReleaseDeployResult:        func() CommandPayload { return &ReleaseDeployResultPayload{} },
+	CommandReleaseReconcile:           func() CommandPayload { return &ReleaseReconcilePayload{} },
 }
 
 // CommandTypes returns every command accepted by the public Delivery contract
