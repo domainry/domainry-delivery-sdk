@@ -209,66 +209,6 @@ func (payload DeliveryUnitImplementationPayload) Validate() error {
 	return requireText(payload.DeliveryUnitID, string(payload.Phase), payload.GitRevision, payload.Summary)
 }
 
-type DevelopmentTodoCompletePayload struct {
-	DeliveryUnitID string   `json:"delivery_unit_id"`
-	TodoID         string   `json:"todo_id"`
-	GitRevision    string   `json:"git_revision"`
-	Summary        string   `json:"summary"`
-	EvidenceRefs   []string `json:"evidence_refs"`
-}
-
-type DevelopmentTodoInitializeItem struct {
-	CapabilityID string              `json:"capability_id"`
-	Category     string              `json:"category"`
-	SourceKind   string              `json:"source_kind"`
-	SourceID     string              `json:"source_id"`
-	Title        string              `json:"title"`
-	Detail       string              `json:"detail"`
-	PhasePlan    []DeliveryUnitPhase `json:"phase_plan"`
-}
-
-type DevelopmentTodosInitializePayload struct {
-	DeliveryUnitID string                          `json:"delivery_unit_id"`
-	Todos          []DevelopmentTodoInitializeItem `json:"todos"`
-}
-
-func (DevelopmentTodosInitializePayload) CommandType() string {
-	return CommandDevelopmentTodosInit
-}
-
-func (payload DevelopmentTodosInitializePayload) Validate() error {
-	if err := requireText(payload.DeliveryUnitID); err != nil {
-		return err
-	}
-	if len(payload.Todos) == 0 {
-		return fmt.Errorf("todos are required")
-	}
-	for _, todo := range payload.Todos {
-		if len(todo.PhasePlan) == 0 {
-			return fmt.Errorf("phase_plan is required")
-		}
-		if err := requireText(todo.CapabilityID, todo.Category, todo.SourceKind, todo.SourceID, todo.Title, todo.Detail); err != nil {
-			return err
-		}
-		for _, phase := range todo.PhasePlan {
-			if err := requireText(string(phase)); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
-}
-
-func (DevelopmentTodoCompletePayload) CommandType() string {
-	return CommandDevelopmentTodoComplete
-}
-func (payload DevelopmentTodoCompletePayload) Validate() error {
-	if len(payload.EvidenceRefs) == 0 {
-		return fmt.Errorf("evidence_refs are required")
-	}
-	return requireText(payload.DeliveryUnitID, payload.TodoID, payload.GitRevision, payload.Summary)
-}
-
 type DeliveryUnitModelVerifyPayload DeliveryUnitVerificationPayload
 type DeliveryUnitContractVerifyPayload DeliveryUnitVerificationPayload
 type DeliveryUnitJourneyCompletePayload DeliveryUnitVerificationPayload
@@ -532,8 +472,6 @@ var payloadFactories = map[string]func() CommandPayload{
 	CommandFeatureDiscoveryReplace:    func() CommandPayload { return &FeatureDiscoveryReplacePayload{} },
 	CommandFeatureConfirm:             func() CommandPayload { return &FeatureConfirmPayload{} },
 	CommandFeatureDeliveryStart:       func() CommandPayload { return &FeatureDeliveryStartPayload{} },
-	CommandDevelopmentTodosInit:       func() CommandPayload { return &DevelopmentTodosInitializePayload{} },
-	CommandDevelopmentTodoComplete:    func() CommandPayload { return &DevelopmentTodoCompletePayload{} },
 	CommandUnitInteractionComplete:    func() CommandPayload { return &DeliveryUnitInteractionCompletePayload{} },
 	CommandUnitModelComplete:          func() CommandPayload { return &DeliveryUnitModelCompletePayload{} },
 	CommandUnitModelVerify:            func() CommandPayload { return &DeliveryUnitModelVerifyPayload{} },
