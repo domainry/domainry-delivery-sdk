@@ -212,14 +212,25 @@ const (
 	DeploymentUnknown DeploymentOutcome = "unknown"
 )
 
+type DeploymentFailureKind string
+
+const (
+	DeploymentFailureSource   DeploymentFailureKind = "source"
+	DeploymentFailurePlatform DeploymentFailureKind = "platform"
+)
+
 type DeploymentAttempt struct {
-	ID             string            `json:"id"`
-	Outcome        DeploymentOutcome `json:"outcome"`
-	EnvironmentRef string            `json:"environment_ref"`
-	LaunchURL      string            `json:"launch_url,omitempty"`
-	ReceiptRef     string            `json:"receipt_ref,omitempty"`
-	StartedAt      int64             `json:"started_at"`
-	ResolvedAt     *int64            `json:"resolved_at,omitempty"`
+	ID             string                `json:"id"`
+	Outcome        DeploymentOutcome     `json:"outcome"`
+	EnvironmentRef string                `json:"environment_ref"`
+	LaunchURL      string                `json:"launch_url,omitempty"`
+	ReceiptRef     string                `json:"receipt_ref,omitempty"`
+	FailureKind    DeploymentFailureKind `json:"failure_kind,omitempty"`
+	FailureOwner   string                `json:"failure_owner,omitempty"`
+	DeliveryUnitID string                `json:"delivery_unit_id,omitempty"`
+	Diagnostics    []GateDiagnostic      `json:"diagnostics,omitempty"`
+	StartedAt      int64                 `json:"started_at"`
+	ResolvedAt     *int64                `json:"resolved_at,omitempty"`
 }
 
 type Release struct {

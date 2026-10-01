@@ -436,16 +436,40 @@ func (payload ReleaseApprovePayload) Validate() error {
 }
 
 type ReleaseDeployResultPayload struct {
-	ReleaseID      string            `json:"release_id"`
-	Outcome        DeploymentOutcome `json:"outcome"`
-	EnvironmentRef string            `json:"environment_ref"`
-	LaunchURL      string            `json:"launch_url"`
-	ReceiptRef     string            `json:"receipt_ref"`
+	ReleaseID      string                `json:"release_id"`
+	Outcome        DeploymentOutcome     `json:"outcome"`
+	EnvironmentRef string                `json:"environment_ref"`
+	LaunchURL      string                `json:"launch_url"`
+	ReceiptRef     string                `json:"receipt_ref"`
+	FailureKind    DeploymentFailureKind `json:"failure_kind"`
+	FailureOwner   string                `json:"failure_owner"`
+	DeliveryUnitID string                `json:"delivery_unit_id"`
+	Diagnostics    []GateDiagnostic      `json:"diagnostics"`
 }
 
 func (ReleaseDeployResultPayload) CommandType() string { return CommandReleaseDeployResult }
 func (payload ReleaseDeployResultPayload) Validate() error {
-	return requireText(payload.ReleaseID, string(payload.Outcome), payload.EnvironmentRef, payload.ReceiptRef)
+	if err := requireText(payload.ReleaseID, string(payload.Outcome), payload.EnvironmentRef, payload.ReceiptRef); err != nil {
+		return err
+	}
+	switch {
+	case payload.Outcome == DeploymentFailure && payload.FailureKind == DeploymentFailureSource:
+		if len(payload.Diagnostics) == 0 {
+			return fmt.Errorf("diagnostics are required for a source deployment failure")
+		}
+		return requireText(payload.FailureOwner, payload.DeliveryUnitID)
+	case payload.Outcome == DeploymentFailure && payload.FailureKind == DeploymentFailurePlatform:
+		if payload.FailureOwner != "" || payload.DeliveryUnitID != "" || len(payload.Diagnostics) != 0 {
+			return fmt.Errorf("platform deployment failure cannot contain source repair fields")
+		}
+		return nil
+	case payload.Outcome == DeploymentFailure:
+		return fmt.Errorf("failure_kind is required for a failed deployment")
+	case payload.FailureKind != "" || payload.FailureOwner != "" || payload.DeliveryUnitID != "" || len(payload.Diagnostics) != 0:
+		return fmt.Errorf("non-failed deployment cannot contain failure routing fields")
+	default:
+		return nil
+	}
 }
 
 type ReleaseReconcilePayload struct {
