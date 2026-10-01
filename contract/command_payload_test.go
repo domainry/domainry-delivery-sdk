@@ -21,3 +21,13 @@ func TestReleaseDeployResultPayloadRequiresFailureClassification(t *testing.T) {
 		t.Fatal("unclassified deployment failure was accepted")
 	}
 }
+
+func TestReleaseDeployResultPayloadAcceptsCancellationWithoutFailureRouting(t *testing.T) {
+	payload := ReleaseDeployResultPayload{
+		ReleaseID: "REL-001", Outcome: DeploymentCancelled, EnvironmentRef: "production",
+		ReceiptRef: "verdent://deployments/deploy-1/versions/version-1",
+	}
+	if err := payload.Validate(); err != nil {
+		t.Fatalf("valid deployment cancellation was rejected: %v", err)
+	}
+}
