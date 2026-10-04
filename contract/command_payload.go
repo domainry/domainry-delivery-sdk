@@ -214,12 +214,13 @@ type DeliveryUnitContractVerifyPayload DeliveryUnitVerificationPayload
 type DeliveryUnitJourneyCompletePayload DeliveryUnitVerificationPayload
 
 type DeliveryUnitVerificationPayload struct {
-	DeliveryUnitID string                `json:"delivery_unit_id"`
-	Phase          DeliveryUnitPhase     `json:"phase"`
-	GitRevision    string                `json:"git_revision"`
-	Summary        string                `json:"summary"`
-	EvidenceRefs   []string              `json:"evidence_refs"`
-	BackendGuide   *BackendGuideEvidence `json:"backend_guide"`
+	DeliveryUnitID    string                `json:"delivery_unit_id"`
+	Phase             DeliveryUnitPhase     `json:"phase"`
+	GitRevision       string                `json:"git_revision"`
+	Summary           string                `json:"summary"`
+	EvidenceRefs      []string              `json:"evidence_refs"`
+	BackendGuide      *BackendGuideEvidence `json:"backend_guide"`
+	ModelRepairImpact *ModelRepairImpact    `json:"model_repair_impact"`
 }
 
 func (DeliveryUnitModelVerifyPayload) CommandType() string { return CommandUnitModelVerify }
@@ -244,6 +245,19 @@ func (payload DeliveryUnitVerificationPayload) Validate() error {
 	}
 	if len(payload.EvidenceRefs) == 0 {
 		return fmt.Errorf("evidence_refs are required")
+	}
+	if impact := payload.ModelRepairImpact; impact != nil {
+		if string(payload.Phase) != "model_verification" || impact.CurrentGitRevision != payload.GitRevision || impact.CurrentModelSHA256 != payload.BackendGuide.ModelSHA256 {
+			return fmt.Errorf("model_repair_impact must bind the current model verification")
+		}
+		if err := requireText(impact.BaselineGitRevision, impact.BaselineModelSHA256); err != nil {
+			return err
+		}
+		switch impact.SourceImpact {
+		case "unchanged", "permissions_only", "implementation_contract":
+		default:
+			return fmt.Errorf("model_repair_impact source_impact is invalid")
+		}
 	}
 	return requireText(payload.DeliveryUnitID, string(payload.Phase), payload.GitRevision, payload.Summary)
 }
@@ -590,4 +604,13 @@ func requireText(values ...string) error {
 
 func payloadError(err error) error {
 	return &Error{Code: "payload_invalid", Message: "Command payload does not match the typed Delivery contract.", Details: map[string]any{"reason": err.Error()}}
+}
+
+// ModelRepairImpact is a System Runner comparison of immutable model sources.
+type ModelRepairImpact struct {
+	BaselineGitRevision string `json:"baseline_git_revision"`
+	BaselineModelSHA256 string `json:"baseline_model_sha256"`
+	CurrentGitRevision  string `json:"current_git_revision"`
+	CurrentModelSHA256  string `json:"current_model_sha256"`
+	SourceImpact        string `json:"source_impact"`
 }

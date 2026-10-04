@@ -20,6 +20,8 @@ type DeliveryUnit struct {
 	IntegratedGitRevision            string                      `json:"integrated_git_revision,omitempty"`
 	InvalidatedIntegratedGitRevision string                      `json:"invalidated_integrated_git_revision,omitempty"`
 	ModelEvidence                    *BackendGuideEvidence       `json:"model_evidence,omitempty"`
+	ModelRepairImpact                *ModelRepairImpact          `json:"model_repair_impact,omitempty"`
+	ModelRepairImpactHistory         []ModelRepairImpact         `json:"model_repair_impact_history,omitempty"`
 	ContractEvidence                 *BackendGuideEvidence       `json:"contract_evidence,omitempty"`
 	JourneyEvidence                  *BackendGuideEvidence       `json:"journey_evidence,omitempty"`
 	LatestGate                       *DeliveryGateResult         `json:"latest_gate,omitempty"`
