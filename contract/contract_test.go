@@ -35,6 +35,14 @@ func TestCommandStrictlyDecodesThePayloadRegisteredForItsType(t *testing.T) {
 	if typed.Type != contract.CommandFeatureConfirm || typed.ClientID != "client-2" || typed.ExpectedRevision != 7 {
 		t.Fatalf("typed command lost envelope identity: %#v", typed)
 	}
+
+	rebase, err := contract.NewCommand("client-rebase", 8, contract.FeatureRebasePayload{FeatureID: "feature-1", FeatureRevision: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rebase.Type != contract.CommandFeatureRebase || string(rebase.Payload) != `{"feature_id":"feature-1","feature_revision":2}` {
+		t.Fatalf("typed rebase command changed its public contract: %#v", rebase)
+	}
 }
 
 func TestTypedPayloadValidationDoesNotInventDomainRequirements(t *testing.T) {

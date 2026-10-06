@@ -149,6 +149,19 @@ func (payload FeatureConfirmPayload) Validate() error {
 	return requireText(payload.FeatureID)
 }
 
+type FeatureRebasePayload struct {
+	FeatureID       string `json:"feature_id"`
+	FeatureRevision uint64 `json:"feature_revision"`
+}
+
+func (FeatureRebasePayload) CommandType() string { return CommandFeatureRebase }
+func (payload FeatureRebasePayload) Validate() error {
+	if payload.FeatureRevision == 0 {
+		return fmt.Errorf("feature_revision is required")
+	}
+	return requireText(payload.FeatureID)
+}
+
 type FeatureDeliveryStartPayload struct {
 	FeatureID       string   `json:"feature_id"`
 	FeatureRevision uint64   `json:"feature_revision"`
@@ -509,6 +522,7 @@ var payloadFactories = map[string]func() CommandPayload{
 	CommandFeatureDiscoveryOpen:       func() CommandPayload { return &FeatureDiscoveryOpenPayload{} },
 	CommandFeatureDiscoveryReplace:    func() CommandPayload { return &FeatureDiscoveryReplacePayload{} },
 	CommandFeatureConfirm:             func() CommandPayload { return &FeatureConfirmPayload{} },
+	CommandFeatureRebase:              func() CommandPayload { return &FeatureRebasePayload{} },
 	CommandFeatureDeliveryStart:       func() CommandPayload { return &FeatureDeliveryStartPayload{} },
 	CommandUnitInteractionComplete:    func() CommandPayload { return &DeliveryUnitInteractionCompletePayload{} },
 	CommandUnitModelComplete:          func() CommandPayload { return &DeliveryUnitModelCompletePayload{} },
