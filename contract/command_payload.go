@@ -84,7 +84,6 @@ type ProductFoundationCompletePayload struct {
 	ModelSHA256               string `json:"model_sha256"`
 	IdempotencyKey            string `json:"idempotency_key"`
 	CodeRevision              string `json:"code_revision"`
-	GitStatus                 string `json:"git_status"`
 	VerificationSHA256        string `json:"verification_sha256"`
 	IdentityBaselineResult    string `json:"identity_baseline_result"`
 }
@@ -93,7 +92,7 @@ func (ProductFoundationCompletePayload) CommandType() string {
 	return CommandProductFoundationFinish
 }
 func (payload ProductFoundationCompletePayload) Validate() error {
-	return requireText(payload.ApplicationDeliverySHA256, payload.FoundationReleaseSHA256, payload.FoundationPackageSHA256, payload.ModelSHA256, payload.IdempotencyKey, payload.CodeRevision, payload.GitStatus, payload.VerificationSHA256, payload.IdentityBaselineResult)
+	return requireText(payload.ApplicationDeliverySHA256, payload.FoundationReleaseSHA256, payload.FoundationPackageSHA256, payload.ModelSHA256, payload.IdempotencyKey, payload.CodeRevision, payload.VerificationSHA256, payload.IdentityBaselineResult)
 }
 
 type ProductFoundationFailPayload struct {

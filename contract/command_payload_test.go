@@ -1,6 +1,34 @@
 package contract
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
+
+func TestFoundationCompleteUsesWorkspaceSnapshotEvidence(t *testing.T) {
+	payload := ProductFoundationCompletePayload{
+		ApplicationDeliverySHA256: strings.Repeat("a", 64),
+		FoundationReleaseSHA256:   strings.Repeat("b", 64),
+		FoundationPackageSHA256:   strings.Repeat("c", 64),
+		ModelSHA256:               strings.Repeat("d", 64),
+		IdempotencyKey:            strings.Repeat("e", 64),
+		CodeRevision:              "workspace-0123456789abcdef",
+		VerificationSHA256:        strings.Repeat("f", 64),
+		IdentityBaselineResult:    "passed",
+	}
+	command, err := NewCommand("foundation-complete", 3, payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := DecodeCommandPayload(command.Type, command.Payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, ok := decoded.(*ProductFoundationCompletePayload)
+	if !ok || *got != payload {
+		t.Fatalf("Foundation completion changed during strict decode: got %#v, want %#v", decoded, &payload)
+	}
+}
 
 func TestReleaseDeployResultPayloadRequiresFailureClassification(t *testing.T) {
 	payload := ReleaseDeployResultPayload{
