@@ -41,6 +41,11 @@ type ProductDeletePayload EmptyPayload
 func (ProductDeletePayload) CommandType() string { return CommandProductDelete }
 func (ProductDeletePayload) Validate() error     { return nil }
 
+type ProductRestorePayload EmptyPayload
+
+func (ProductRestorePayload) CommandType() string { return CommandProductRestore }
+func (ProductRestorePayload) Validate() error     { return nil }
+
 type ProductFrontendStartPayload EmptyPayload
 
 func (ProductFrontendStartPayload) CommandType() string { return CommandProductFrontendStart }
@@ -514,6 +519,7 @@ func (payload ReleaseReconcilePayload) Validate() error {
 var payloadFactories = map[string]func() CommandPayload{
 	CommandProductCreate:              func() CommandPayload { return &ProductCreatePayload{} },
 	CommandProductDelete:              func() CommandPayload { return &ProductDeletePayload{} },
+	CommandProductRestore:             func() CommandPayload { return &ProductRestorePayload{} },
 	CommandProductFrontendStart:       func() CommandPayload { return &ProductFrontendStartPayload{} },
 	CommandProductFrontendComplete:    func() CommandPayload { return &ProductFrontendCompletePayload{} },
 	CommandProductFoundationStart:     func() CommandPayload { return &ProductFoundationStartPayload{} },

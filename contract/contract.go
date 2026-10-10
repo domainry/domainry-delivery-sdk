@@ -12,6 +12,7 @@ const ProtocolVersionV1 = "domainry-delivery-protocol-v1"
 const (
 	CommandProductCreate              = "product.create"
 	CommandProductDelete              = "product.delete"
+	CommandProductRestore             = "product.restore"
 	CommandProductFrontendStart       = "product.engineering.frontend.start"
 	CommandProductFrontendComplete    = "product.engineering.frontend.complete"
 	CommandProductFoundationStart     = "product.engineering.foundation.started"
