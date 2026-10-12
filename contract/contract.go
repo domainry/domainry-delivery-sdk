@@ -43,6 +43,7 @@ const (
 	CommandReleaseChecksReplace       = "release_checks.replace"
 	CommandReleaseCheckRecord         = "release_check.record"
 	CommandReleasePrepare             = "release.prepare"
+	CommandReleaseReissue             = "release.reissue"
 	CommandReleaseApprove             = "release.approve"
 	CommandReleaseDeployResult        = "release.deploy_result"
 	CommandReleaseReconcile           = "release.reconcile"

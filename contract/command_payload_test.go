@@ -50,6 +50,22 @@ func TestReleaseDeployResultPayloadRequiresFailureClassification(t *testing.T) {
 	}
 }
 
+func TestReleaseReissueCommandRoundTripsThroughPublicContract(t *testing.T) {
+	payload := ReleaseReissuePayload{ReleaseID: "REL-001"}
+	command, err := NewCommand("release-reissue", 72, payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := DecodeCommandPayload(command.Type, command.Payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, ok := decoded.(*ReleaseReissuePayload)
+	if !ok || *got != payload {
+		t.Fatalf("Release reissue changed during strict decode: got %#v, want %#v", decoded, &payload)
+	}
+}
+
 func TestReleaseDeployResultPayloadAcceptsCancellationWithoutFailureRouting(t *testing.T) {
 	payload := ReleaseDeployResultPayload{
 		ReleaseID: "REL-001", Outcome: DeploymentCancelled, EnvironmentRef: "production",

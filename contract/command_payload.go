@@ -466,6 +466,15 @@ func (payload ReleaseApprovePayload) Validate() error {
 	return requireText(payload.ReleaseID)
 }
 
+type ReleaseReissuePayload struct {
+	ReleaseID string `json:"release_id"`
+}
+
+func (ReleaseReissuePayload) CommandType() string { return CommandReleaseReissue }
+func (payload ReleaseReissuePayload) Validate() error {
+	return requireText(payload.ReleaseID)
+}
+
 type ReleaseDeployResultPayload struct {
 	ReleaseID      string                `json:"release_id"`
 	Outcome        DeploymentOutcome     `json:"outcome"`
@@ -549,6 +558,7 @@ var payloadFactories = map[string]func() CommandPayload{
 	CommandReleaseChecksReplace:       func() CommandPayload { return &ReleaseChecksReplacePayload{} },
 	CommandReleaseCheckRecord:         func() CommandPayload { return &ReleaseCheckRecordPayload{} },
 	CommandReleasePrepare:             func() CommandPayload { return &ReleasePreparePayload{} },
+	CommandReleaseReissue:             func() CommandPayload { return &ReleaseReissuePayload{} },
 	CommandReleaseApprove:             func() CommandPayload { return &ReleaseApprovePayload{} },
 	CommandReleaseDeployResult:        func() CommandPayload { return &ReleaseDeployResultPayload{} },
 	CommandReleaseReconcile:           func() CommandPayload { return &ReleaseReconcilePayload{} },
