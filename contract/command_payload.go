@@ -140,6 +140,15 @@ func (payload FeatureDiscoveryReplacePayload) Validate() error {
 	return requireText(payload.FeatureID, payload.Code, payload.Source.ConversationID, payload.Source.RunID)
 }
 
+type FeatureDeletePayload struct {
+	FeatureID string `json:"feature_id"`
+}
+
+func (FeatureDeletePayload) CommandType() string { return CommandFeatureDelete }
+func (payload FeatureDeletePayload) Validate() error {
+	return requireText(payload.FeatureID)
+}
+
 type FeatureConfirmPayload struct {
 	FeatureID    string `json:"feature_id"`
 	DraftVersion uint64 `json:"draft_version"`
@@ -535,6 +544,7 @@ var payloadFactories = map[string]func() CommandPayload{
 	CommandProductFoundationFail:      func() CommandPayload { return &ProductFoundationFailPayload{} },
 	CommandFeatureDiscoveryOpen:       func() CommandPayload { return &FeatureDiscoveryOpenPayload{} },
 	CommandFeatureDiscoveryReplace:    func() CommandPayload { return &FeatureDiscoveryReplacePayload{} },
+	CommandFeatureDelete:              func() CommandPayload { return &FeatureDeletePayload{} },
 	CommandFeatureConfirm:             func() CommandPayload { return &FeatureConfirmPayload{} },
 	CommandFeatureRebase:              func() CommandPayload { return &FeatureRebasePayload{} },
 	CommandFeatureDeliveryStart:       func() CommandPayload { return &FeatureDeliveryStartPayload{} },

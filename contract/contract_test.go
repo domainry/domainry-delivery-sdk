@@ -36,6 +36,14 @@ func TestCommandStrictlyDecodesThePayloadRegisteredForItsType(t *testing.T) {
 		t.Fatalf("typed command lost envelope identity: %#v", typed)
 	}
 
+	deleted, err := contract.NewCommand("client-delete", 8, contract.FeatureDeletePayload{FeatureID: "feature-1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if deleted.Type != contract.CommandFeatureDelete || string(deleted.Payload) != `{"feature_id":"feature-1"}` {
+		t.Fatalf("typed delete command changed its public contract: %#v", deleted)
+	}
+
 	rebase, err := contract.NewCommand("client-rebase", 8, contract.FeatureRebasePayload{FeatureID: "feature-1", FeatureRevision: 2})
 	if err != nil {
 		t.Fatal(err)

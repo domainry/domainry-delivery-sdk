@@ -20,6 +20,7 @@ const (
 	CommandProductFoundationFail      = "product.engineering.foundation.failed"
 	CommandFeatureDiscoveryOpen       = "feature.discovery.open"
 	CommandFeatureDiscoveryReplace    = "feature.discovery.replace"
+	CommandFeatureDelete              = "feature.delete"
 	CommandFeatureConfirm             = "feature.confirm"
 	CommandFeatureRebase              = "feature.rebase"
 	CommandFeatureDeliveryStart       = "feature.delivery.start"
