@@ -21,19 +21,46 @@ type EmptyPayload struct{}
 
 func (EmptyPayload) Validate() error { return nil }
 
+type ProductEngineeringMode string
+
+const (
+	ProductEngineeringInitialize          ProductEngineeringMode = "initialize"
+	ProductEngineeringAdoptExistingSource ProductEngineeringMode = "adopt_existing_source"
+)
+
+type ProductEngineeringCreatePayload struct {
+	Mode           ProductEngineeringMode `json:"mode"`
+	SourceRevision string                 `json:"source_revision"`
+	SourceRef      string                 `json:"source_ref"`
+}
+
 type ProductCreatePayload struct {
-	Name       string            `json:"name"`
-	Code       string            `json:"code"`
-	Goal       string            `json:"goal"`
-	Industry   string            `json:"industry"`
-	Story      ProductStory      `json:"story"`
-	Definition ProductDefinition `json:"definition"`
-	Decisions  []ProductDecision `json:"decisions"`
+	Name        string                          `json:"name"`
+	Code        string                          `json:"code"`
+	Goal        string                          `json:"goal"`
+	Industry    string                          `json:"industry"`
+	Engineering ProductEngineeringCreatePayload `json:"engineering"`
+	Story       ProductStory                    `json:"story"`
+	Definition  ProductDefinition               `json:"definition"`
+	Decisions   []ProductDecision               `json:"decisions"`
 }
 
 func (ProductCreatePayload) CommandType() string { return CommandProductCreate }
 func (payload ProductCreatePayload) Validate() error {
-	return requireText(payload.Name, payload.Code, payload.Goal, payload.Industry)
+	if err := requireText(payload.Name, payload.Code, payload.Goal, payload.Industry, string(payload.Engineering.Mode)); err != nil {
+		return err
+	}
+	switch payload.Engineering.Mode {
+	case ProductEngineeringInitialize:
+		if strings.TrimSpace(payload.Engineering.SourceRevision) != "" || strings.TrimSpace(payload.Engineering.SourceRef) != "" {
+			return fmt.Errorf("initialize mode cannot contain existing source evidence")
+		}
+		return nil
+	case ProductEngineeringAdoptExistingSource:
+		return requireText(payload.Engineering.SourceRevision, payload.Engineering.SourceRef)
+	default:
+		return fmt.Errorf("unsupported Product engineering mode %q", payload.Engineering.Mode)
+	}
 }
 
 type ProductDeletePayload EmptyPayload

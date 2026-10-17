@@ -49,34 +49,37 @@ type Product struct {
 	UpdatedAt                 int64              `json:"updated_at"`
 }
 
-// ProductEngineering tracks the one-time technical project initialization
-// that RD performs outside the business Feature lifecycle.
+// ProductEngineering records whether Delivery initializes an empty project or
+// adopts an existing source baseline before the business Feature lifecycle.
 type ProductEngineering struct {
-	Status                       EngineeringStatus `json:"status"`
-	FrontendCodeRevision         string            `json:"frontend_code_revision,omitempty"`
-	FrontendArtifactRef          string            `json:"frontend_artifact_ref,omitempty"`
-	DesignContractRef            string            `json:"design_contract_ref,omitempty"`
-	LoginEntry                   string            `json:"login_entry,omitempty"`
-	ShellEntry                   string            `json:"shell_entry,omitempty"`
-	PreviewEntry                 string            `json:"preview_entry,omitempty"`
-	FrontendStartedBy            string            `json:"frontend_started_by,omitempty"`
-	FrontendStartedAt            *int64            `json:"frontend_started_at,omitempty"`
-	FrontendCompletedBy          string            `json:"frontend_completed_by,omitempty"`
-	FrontendCompletedAt          *int64            `json:"frontend_completed_at,omitempty"`
-	ApplicationDeliverySHA256    string            `json:"application_delivery_sha256,omitempty"`
-	FoundationReleaseSHA256      string            `json:"foundation_release_sha256,omitempty"`
-	FoundationPackageSHA256      string            `json:"foundation_package_sha256,omitempty"`
-	FoundationModelSHA256        string            `json:"foundation_model_sha256,omitempty"`
-	FoundationIdempotencyKey     string            `json:"foundation_idempotency_key,omitempty"`
-	FoundationCodeRevision       string            `json:"foundation_code_revision,omitempty"`
-	FoundationVerificationSHA256 string            `json:"foundation_verification_sha256,omitempty"`
-	IdentityBaselineResult       string            `json:"identity_baseline_result,omitempty"`
-	FoundationStartedBy          string            `json:"foundation_started_by,omitempty"`
-	FoundationStartedAt          *int64            `json:"foundation_started_at,omitempty"`
-	FoundationCompletedBy        string            `json:"foundation_completed_by,omitempty"`
-	FoundationCompletedAt        *int64            `json:"foundation_completed_at,omitempty"`
-	FoundationFailureCode        string            `json:"foundation_failure_code,omitempty"`
-	FoundationFailureMessage     string            `json:"foundation_failure_message,omitempty"`
+	Mode                         ProductEngineeringMode `json:"mode"`
+	Status                       EngineeringStatus      `json:"status"`
+	SourceRevision               string                 `json:"source_revision,omitempty"`
+	SourceRef                    string                 `json:"source_ref,omitempty"`
+	FrontendCodeRevision         string                 `json:"frontend_code_revision,omitempty"`
+	FrontendArtifactRef          string                 `json:"frontend_artifact_ref,omitempty"`
+	DesignContractRef            string                 `json:"design_contract_ref,omitempty"`
+	LoginEntry                   string                 `json:"login_entry,omitempty"`
+	ShellEntry                   string                 `json:"shell_entry,omitempty"`
+	PreviewEntry                 string                 `json:"preview_entry,omitempty"`
+	FrontendStartedBy            string                 `json:"frontend_started_by,omitempty"`
+	FrontendStartedAt            *int64                 `json:"frontend_started_at,omitempty"`
+	FrontendCompletedBy          string                 `json:"frontend_completed_by,omitempty"`
+	FrontendCompletedAt          *int64                 `json:"frontend_completed_at,omitempty"`
+	ApplicationDeliverySHA256    string                 `json:"application_delivery_sha256,omitempty"`
+	FoundationReleaseSHA256      string                 `json:"foundation_release_sha256,omitempty"`
+	FoundationPackageSHA256      string                 `json:"foundation_package_sha256,omitempty"`
+	FoundationModelSHA256        string                 `json:"foundation_model_sha256,omitempty"`
+	FoundationIdempotencyKey     string                 `json:"foundation_idempotency_key,omitempty"`
+	FoundationCodeRevision       string                 `json:"foundation_code_revision,omitempty"`
+	FoundationVerificationSHA256 string                 `json:"foundation_verification_sha256,omitempty"`
+	IdentityBaselineResult       string                 `json:"identity_baseline_result,omitempty"`
+	FoundationStartedBy          string                 `json:"foundation_started_by,omitempty"`
+	FoundationStartedAt          *int64                 `json:"foundation_started_at,omitempty"`
+	FoundationCompletedBy        string                 `json:"foundation_completed_by,omitempty"`
+	FoundationCompletedAt        *int64                 `json:"foundation_completed_at,omitempty"`
+	FoundationFailureCode        string                 `json:"foundation_failure_code,omitempty"`
+	FoundationFailureMessage     string                 `json:"foundation_failure_message,omitempty"`
 }
 
 // ProductDeployment is the trusted launch destination of the currently

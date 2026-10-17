@@ -1,9 +1,39 @@
 package contract
 
 import (
+	"reflect"
 	"strings"
 	"testing"
 )
+
+func TestProductCreateEngineeringModeSurvivesStrictDecode(t *testing.T) {
+	sourceRevision := "workspace-" + strings.Repeat("a", 64)
+	tests := []ProductEngineeringCreatePayload{
+		{Mode: ProductEngineeringInitialize},
+		{
+			Mode:           ProductEngineeringAdoptExistingSource,
+			SourceRevision: sourceRevision,
+			SourceRef:      "source://workspace-snapshot/" + sourceRevision,
+		},
+	}
+	for _, engineering := range tests {
+		payload := ProductCreatePayload{
+			Name: "Pioneer", Code: "Pioneer", Goal: "Recover implemented requirements", Industry: "Software",
+			Engineering: engineering,
+		}
+		command, err := NewCommand("create-product", 0, payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		decoded, err := DecodeCommandPayload(command.Type, command.Payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(decoded, &payload) {
+			t.Fatalf("Product create changed during strict decode: got %#v, want %#v", decoded, &payload)
+		}
+	}
+}
 
 func TestFoundationCompleteUsesWorkspaceSnapshotEvidence(t *testing.T) {
 	payload := ProductFoundationCompletePayload{

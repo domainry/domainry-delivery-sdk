@@ -1,5 +1,12 @@
 package contract
 
+type DeliveryMode string
+
+const (
+	DeliveryModeImplementation             DeliveryMode = "implementation"
+	DeliveryModeExistingSourceVerification DeliveryMode = "existing_source_verification"
+)
+
 type Stage string
 
 const (
@@ -35,6 +42,9 @@ const (
 type DeliveryRun struct {
 	ID                   string                     `json:"id"`
 	WorkspaceID          string                     `json:"workspace_id"`
+	Mode                 DeliveryMode               `json:"mode"`
+	SourceRevision       string                     `json:"source_revision,omitempty"`
+	SourceRef            string                     `json:"source_ref,omitempty"`
 	Product              ProductSnapshot            `json:"product"`
 	Feature              FeatureSnapshot            `json:"feature"`
 	Name                 string                     `json:"name"`
