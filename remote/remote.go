@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	deliverysdk "github.com/domainry/domainry-delivery-sdk"
+	"github.com/domainry/domainry-foundation/httpresponse"
 	"github.com/domainry/domainry-foundation/telemetry"
 )
 
@@ -235,11 +236,16 @@ func (binding *Binding) do(request *http.Request, output any) error {
 }
 
 func decodeErrorWithDecoder(statusCode int, decoder *json.Decoder) error {
-	var deliveryError deliverysdk.Error
-	if err := decoder.Decode(&deliveryError); err != nil || strings.TrimSpace(deliveryError.Code) == "" {
+	var response httpresponse.ErrorResponse
+	if err := decoder.Decode(&response); err != nil || strings.TrimSpace(response.Code) == "" {
 		return &deliverysdk.Error{Code: "remote_failure", Message: fmt.Sprintf("Delivery SaaS returned HTTP %d.", statusCode)}
 	}
-	return &deliveryError
+	code := strings.TrimPrefix(strings.TrimSpace(response.Code), "delivery.")
+	details := make(map[string]any, len(response.Params))
+	for key, value := range response.Params {
+		details[key] = value
+	}
+	return &deliverysdk.Error{Code: code, Message: response.Message, Details: details}
 }
 
 func workspacePath(workspaceID string) string {
