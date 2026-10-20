@@ -113,6 +113,24 @@ func (e *Error) Error() string {
 	return e.Message
 }
 
+func (*Error) ApplicationErrorKind() string { return "bad_request" }
+
+func (e *Error) ErrorCode() string {
+	if e == nil {
+		return ""
+	}
+	code := strings.TrimSpace(e.Code)
+	if code == "" {
+		return ""
+	}
+	if strings.Contains(code, ".") {
+		return code
+	}
+	return "delivery." + code
+}
+
+func (*Error) ErrorParams() map[string]string { return nil }
+
 type ApplicationRef struct {
 	RuntimeID string `json:"runtime_id"`
 }
