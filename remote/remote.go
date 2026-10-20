@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	deliverysdk "github.com/domainry/domainry-delivery-sdk"
+	"github.com/domainry/domainry-foundation/telemetry"
 )
 
 type Config struct {
@@ -37,7 +38,7 @@ func Open(ctx context.Context, config Config) (*Binding, error) {
 	if client == nil {
 		client = http.DefaultClient
 	}
-	binding := &Binding{baseURL: baseURL, client: client}
+	binding := &Binding{baseURL: baseURL, client: telemetry.InstrumentHTTPClient(client, "github.com/domainry/domainry-delivery-sdk/remote")}
 	if err := binding.doJSON(ctx, http.MethodGet, "/api/v1/delivery/descriptor", nil, &binding.descriptor); err != nil {
 		return nil, err
 	}
@@ -198,6 +199,7 @@ func (binding *Binding) doJSON(ctx context.Context, method, path string, input, 
 		}
 		body = bytes.NewReader(encoded)
 	}
+	ctx = telemetry.WithHTTPClientOperation(ctx, "delivery.remote")
 	request, err := http.NewRequestWithContext(ctx, method, binding.baseURL+path, body)
 	if err != nil {
 		return err
