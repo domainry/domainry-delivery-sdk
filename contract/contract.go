@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+
+	"github.com/domainry/domainry-foundation/apperror"
 )
 
 const ProtocolVersionV1 = "domainry-delivery-protocol-v1"
@@ -92,7 +94,7 @@ type Command struct {
 
 func (command Command) Validate() error {
 	if strings.TrimSpace(command.ClientID) == "" {
-		return &Error{Code: "client_id_required", Message: "Every write requires client_id."}
+		return &Error{Class: ErrorClassBadRequest, Code: "client_id_required", Message: "Every write requires client_id."}
 	}
 	if _, err := DecodeCommandPayload(command.Type, command.Payload); err != nil {
 		return err
@@ -100,7 +102,20 @@ func (command Command) Validate() error {
 	return nil
 }
 
+type ErrorClass = apperror.ErrorKind
+
+const (
+	ErrorClassBadRequest  = apperror.KindBadRequest
+	ErrorClassForbidden   = apperror.KindForbidden
+	ErrorClassNotFound    = apperror.KindNotFound
+	ErrorClassConflict    = apperror.KindConflict
+	ErrorClassRateLimited = apperror.KindRateLimited
+	ErrorClassUnavailable = apperror.KindUnavailable
+	ErrorClassInternal    = apperror.KindInternal
+)
+
 type Error struct {
+	Class   ErrorClass     `json:"-"`
 	Code    string         `json:"code"`
 	Message string         `json:"message"`
 	Details map[string]any `json:"details,omitempty"`
@@ -113,7 +128,12 @@ func (e *Error) Error() string {
 	return e.Message
 }
 
-func (*Error) ApplicationErrorKind() string { return "bad_request" }
+func (e *Error) ApplicationErrorKind() string {
+	if e == nil {
+		return ""
+	}
+	return string(apperror.NormalizeKind(string(e.Class)))
+}
 
 func (e *Error) ErrorCode() string {
 	if e == nil {

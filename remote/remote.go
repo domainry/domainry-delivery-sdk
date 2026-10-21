@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	deliverysdk "github.com/domainry/domainry-delivery-sdk"
+	"github.com/domainry/domainry-foundation/apperror"
 	"github.com/domainry/domainry-foundation/httpresponse"
 	"github.com/domainry/domainry-foundation/telemetry"
 )
@@ -230,7 +231,7 @@ func (binding *Binding) do(request *http.Request, output any) error {
 		return nil
 	}
 	if err := decoder.Decode(output); err != nil {
-		return &deliverysdk.Error{Code: "remote_response_invalid", Message: "Delivery SaaS returned an invalid response."}
+		return &deliverysdk.Error{Class: deliverysdk.ErrorClassUnavailable, Code: "remote_response_invalid", Message: "Delivery SaaS returned an invalid response."}
 	}
 	return nil
 }
@@ -238,14 +239,33 @@ func (binding *Binding) do(request *http.Request, output any) error {
 func decodeErrorWithDecoder(statusCode int, decoder *json.Decoder) error {
 	var response httpresponse.ErrorResponse
 	if err := decoder.Decode(&response); err != nil || strings.TrimSpace(response.Code) == "" {
-		return &deliverysdk.Error{Code: "remote_failure", Message: fmt.Sprintf("Delivery SaaS returned HTTP %d.", statusCode)}
+		return &deliverysdk.Error{Class: deliveryErrorClassForHTTPStatus(statusCode), Code: "remote_failure", Message: fmt.Sprintf("Delivery SaaS returned HTTP %d.", statusCode)}
 	}
 	code := strings.TrimPrefix(strings.TrimSpace(response.Code), "delivery.")
 	details := make(map[string]any, len(response.Params))
 	for key, value := range response.Params {
 		details[key] = value
 	}
-	return &deliverysdk.Error{Code: code, Message: response.Message, Details: details}
+	return &deliverysdk.Error{Class: deliveryErrorClassForHTTPStatus(statusCode), Code: code, Message: response.Message, Details: details}
+}
+
+func deliveryErrorClassForHTTPStatus(status int) deliverysdk.ErrorClass {
+	switch status {
+	case http.StatusBadRequest, http.StatusRequestEntityTooLarge, http.StatusUnprocessableEntity:
+		return apperror.KindBadRequest
+	case http.StatusUnauthorized, http.StatusForbidden:
+		return apperror.KindForbidden
+	case http.StatusNotFound:
+		return apperror.KindNotFound
+	case http.StatusConflict, http.StatusPreconditionFailed:
+		return apperror.KindConflict
+	case http.StatusTooManyRequests:
+		return apperror.KindRateLimited
+	case http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+		return apperror.KindUnavailable
+	default:
+		return apperror.KindInternal
+	}
 }
 
 func workspacePath(workspaceID string) string {

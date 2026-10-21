@@ -617,7 +617,7 @@ func CommandTypes() []string {
 // public request before it crosses a transport boundary.
 func NewCommand(clientID string, expectedRevision uint64, payload CommandPayload) (Command, error) {
 	if payload == nil {
-		return Command{}, &Error{Code: "payload_invalid", Message: "Command payload is required."}
+		return Command{}, &Error{Class: ErrorClassBadRequest, Code: "payload_invalid", Message: "Command payload is required."}
 	}
 	if err := payload.Validate(); err != nil {
 		return Command{}, payloadError(err)
@@ -638,11 +638,11 @@ func NewCommand(clientID string, expectedRevision uint64, payload CommandPayload
 func DecodeCommandPayload(commandType string, raw json.RawMessage) (CommandPayload, error) {
 	factory, ok := payloadFactories[strings.TrimSpace(commandType)]
 	if !ok {
-		return nil, &Error{Code: "command_unknown", Message: "The Delivery command is not supported."}
+		return nil, &Error{Class: ErrorClassBadRequest, Code: "command_unknown", Message: "The Delivery command is not supported."}
 	}
 	trimmed := bytes.TrimSpace(raw)
 	if len(trimmed) == 0 || trimmed[0] != '{' || !json.Valid(trimmed) {
-		return nil, &Error{Code: "payload_invalid", Message: "Command payload must be one JSON object."}
+		return nil, &Error{Class: ErrorClassBadRequest, Code: "payload_invalid", Message: "Command payload must be one JSON object."}
 	}
 	payload := factory()
 	decoder := json.NewDecoder(bytes.NewReader(trimmed))
@@ -651,7 +651,7 @@ func DecodeCommandPayload(commandType string, raw json.RawMessage) (CommandPaylo
 		return nil, payloadError(err)
 	}
 	if err := decoder.Decode(&struct{}{}); err != io.EOF {
-		return nil, &Error{Code: "payload_invalid", Message: "Command payload must contain exactly one JSON object."}
+		return nil, &Error{Class: ErrorClassBadRequest, Code: "payload_invalid", Message: "Command payload must contain exactly one JSON object."}
 	}
 	if err := payload.Validate(); err != nil {
 		return nil, payloadError(err)
@@ -669,7 +669,7 @@ func requireText(values ...string) error {
 }
 
 func payloadError(err error) error {
-	return &Error{Code: "payload_invalid", Message: "Command payload does not match the typed Delivery contract.", Details: map[string]any{"reason": err.Error()}}
+	return &Error{Class: ErrorClassBadRequest, Code: "payload_invalid", Message: "Command payload does not match the typed Delivery contract.", Details: map[string]any{"reason": err.Error()}}
 }
 
 // ModelRepairImpact is a System Runner comparison of immutable model sources.

@@ -14,6 +14,7 @@ type Descriptor = contract.Descriptor
 type DeploymentMode = contract.DeploymentMode
 type Binding = contract.Binding
 type Error = contract.Error
+type ErrorClass = contract.ErrorClass
 type Command = contract.Command
 type Actor = contract.Actor
 type ActorKind = contract.ActorKind
@@ -48,6 +49,13 @@ const (
 	PermissionDeliveryRunRead  = contract.PermissionDeliveryRunRead
 	PermissionDeliveryRunWrite = contract.PermissionDeliveryRunWrite
 	PermissionDeploymentRecord = contract.PermissionDeploymentRecord
+	ErrorClassBadRequest       = contract.ErrorClassBadRequest
+	ErrorClassForbidden        = contract.ErrorClassForbidden
+	ErrorClassNotFound         = contract.ErrorClassNotFound
+	ErrorClassConflict         = contract.ErrorClassConflict
+	ErrorClassRateLimited      = contract.ErrorClassRateLimited
+	ErrorClassUnavailable      = contract.ErrorClassUnavailable
+	ErrorClassInternal         = contract.ErrorClassInternal
 )
 
 const MaxFeatureAttachmentBytes = contract.MaxFeatureAttachmentBytes

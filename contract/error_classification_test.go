@@ -7,7 +7,7 @@ import (
 )
 
 func TestErrorClassificationContract(t *testing.T) {
-	err := &Error{Code: "payload_invalid"}
+	err := &Error{Class: ErrorClassBadRequest, Code: "payload_invalid"}
 	if got := apperror.KindOf(err); got != apperror.KindBadRequest {
 		t.Fatalf("kind=%q", got)
 	}
