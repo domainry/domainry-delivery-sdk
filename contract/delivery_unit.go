@@ -4,29 +4,18 @@ type DeliveryUnitPhase string
 type DeliveryGateStatus string
 
 type DeliveryUnit struct {
-	ID                               string                      `json:"id"`
-	Title                            string                      `json:"title"`
-	DependsOn                        []string                    `json:"depends_on"`
-	Phase                            DeliveryUnitPhase           `json:"phase"`
-	ActiveRole                       string                      `json:"active_role,omitempty"`
-	InteractionStatus                DeliveryGateStatus          `json:"interaction_status"`
-	ModelStatus                      DeliveryGateStatus          `json:"model_status"`
-	BackendStatus                    DeliveryGateStatus          `json:"backend_status"`
-	FrontendStatus                   DeliveryGateStatus          `json:"frontend_status"`
-	ContractStatus                   DeliveryGateStatus          `json:"contract_status"`
-	JourneyStatus                    DeliveryGateStatus          `json:"journey_status"`
-	ModelGitRevision                 string                      `json:"model_git_revision,omitempty"`
-	BackendGitRevision               string                      `json:"backend_git_revision,omitempty"`
-	IntegratedGitRevision            string                      `json:"integrated_git_revision,omitempty"`
-	InvalidatedIntegratedGitRevision string                      `json:"invalidated_integrated_git_revision,omitempty"`
-	ModelEvidence                    *BackendGuideEvidence       `json:"model_evidence,omitempty"`
-	ModelRepairImpact                *ModelRepairImpact          `json:"model_repair_impact,omitempty"`
-	ModelRepairImpactHistory         []ModelRepairImpact         `json:"model_repair_impact_history,omitempty"`
-	ContractEvidence                 *BackendGuideEvidence       `json:"contract_evidence,omitempty"`
-	JourneyEvidence                  *BackendGuideEvidence       `json:"journey_evidence,omitempty"`
-	LatestGate                       *DeliveryGateResult         `json:"latest_gate,omitempty"`
-	DevelopmentTodos                 []DevelopmentTodo           `json:"development_todos"`
-	DevelopmentRepairItems           []DevelopmentRepairWorkItem `json:"development_repair_items"`
+	ID                     string                      `json:"id"`
+	Title                  string                      `json:"title"`
+	DependsOn              []string                    `json:"depends_on"`
+	Phase                  DeliveryUnitPhase           `json:"phase"`
+	ActiveRole             string                      `json:"active_role,omitempty"`
+	IntegratedGitRevision  string                      `json:"integrated_git_revision,omitempty"`
+	ImplementationStatus   DeliveryGateStatus          `json:"implementation_status"`
+	VerificationStatus     DeliveryGateStatus          `json:"verification_status"`
+	VerificationEvidence   *BackendGuideEvidence       `json:"verification_evidence,omitempty"`
+	LatestGate             *DeliveryGateResult         `json:"latest_gate,omitempty"`
+	DevelopmentTodos       []DevelopmentTodo           `json:"development_todos"`
+	DevelopmentRepairItems []DevelopmentRepairWorkItem `json:"development_repair_items"`
 }
 
 type DevelopmentTodoStatus string

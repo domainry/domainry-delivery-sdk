@@ -1,6 +1,7 @@
 package contract
 
 import (
+	"encoding/json"
 	"reflect"
 	"strings"
 	"testing"
@@ -57,6 +58,41 @@ func TestFoundationCompleteUsesWorkspaceSnapshotEvidence(t *testing.T) {
 	got, ok := decoded.(*ProductFoundationCompletePayload)
 	if !ok || *got != payload {
 		t.Fatalf("Foundation completion changed during strict decode: got %#v, want %#v", decoded, &payload)
+	}
+}
+
+func TestEngineeringPreparationAndFailureDispositionRoundTrip(t *testing.T) {
+	design := ProductEngineeringPrepareCompletePayload{
+		CodeRevision: "workspace:preparation", ArtifactRef: "artifact://preparation",
+		DesignContractRef: "evidence://design", LoginEntry: "frontend/login.tsx",
+		ShellEntry: "frontend/shell.tsx", PreviewEntry: "frontend/dist/index.html",
+		Model:             json.RawMessage(`{"schema_version":1}`),
+		Capabilities:      []string{"knowledge"},
+		ModuleDeployments: []FoundationModuleDeployment{{Capability: "knowledge", Mode: DeploymentModeModule}},
+	}
+	command, err := NewCommand("engineering-preparation", 5, design)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := DecodeCommandPayload(command.Type, command.Payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(decoded, &design) {
+		t.Fatalf("Foundation design changed during strict decode: got %#v, want %#v", decoded, &design)
+	}
+
+	failure := ProductFoundationFailPayload{Code: "plane_rejected", Message: "Revise the design.", Disposition: "revise_design"}
+	command, err = NewCommand("foundation-failure", 7, failure)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err = DecodeCommandPayload(command.Type, command.Payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(decoded, &failure) {
+		t.Fatalf("Foundation failure changed during strict decode: got %#v, want %#v", decoded, &failure)
 	}
 }
 
