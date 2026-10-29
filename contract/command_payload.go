@@ -189,16 +189,17 @@ func (payload FeatureDiscoveryOpenPayload) Validate() error {
 }
 
 type FeatureDiscoveryReplacePayload struct {
-	FeatureID               string               `json:"feature_id"`
-	Code                    string               `json:"code"`
-	Title                   string               `json:"title"`
-	Summary                 string               `json:"summary"`
-	Priority                string               `json:"priority"`
-	BaselineProductRevision uint64               `json:"baseline_product_revision"`
-	Discovery               FeatureDiscovery     `json:"discovery"`
-	Specification           FeatureSpecification `json:"specification"`
-	Decisions               []FeatureDecision    `json:"decisions"`
-	Source                  FeatureSource        `json:"source"`
+	FeatureID               string                 `json:"feature_id"`
+	Code                    string                 `json:"code"`
+	Title                   string                 `json:"title"`
+	Summary                 string                 `json:"summary"`
+	Priority                string                 `json:"priority"`
+	BaselineProductRevision uint64                 `json:"baseline_product_revision"`
+	Discovery               FeatureDiscovery       `json:"discovery"`
+	Specification           FeatureSpecification   `json:"specification"`
+	SourceCoverage          *FeatureSourceCoverage `json:"source_coverage"`
+	Decisions               []FeatureDecision      `json:"decisions"`
+	Source                  FeatureSource          `json:"source"`
 }
 
 func (FeatureDiscoveryReplacePayload) CommandType() string {

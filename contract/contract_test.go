@@ -105,6 +105,14 @@ func TestFeatureRecordSourcesSurviveStrictCommandDecode(t *testing.T) {
 			Impacts:    []contract.FeatureImpact{{ID: "impact-1", SourceIDs: sourceIDs}},
 			Acceptance: []contract.FeatureAcceptanceScenario{{ID: "acceptance-1", SourceIDs: sourceIDs}},
 		},
+		SourceCoverage: &contract.FeatureSourceCoverage{
+			SourceID: "source://workspace-snapshot/workspace-1", Status: "complete",
+			Areas: []contract.FeatureSourceCoverageArea{{
+				ID: "area-1", Kind: "workflow", SourcePaths: []string{"backend/model.json"},
+				ScenarioIDs: []string{"scenario-1"}, ImpactIDs: []string{"impact-1"},
+				AcceptanceIDs: []string{"acceptance-1"}, Status: "covered",
+			}},
+		},
 		Source: contract.FeatureSource{ConversationID: "conversation-1", RunID: "run-1", SourceIDs: sourceIDs},
 	}
 	command, err := contract.NewCommand("client-1", 0, payload)

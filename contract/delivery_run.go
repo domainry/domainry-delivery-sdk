@@ -82,16 +82,17 @@ type ExecutableProductRevision struct {
 }
 
 type FeatureSnapshot struct {
-	ID                      string               `json:"id"`
-	Title                   string               `json:"title"`
-	Summary                 string               `json:"summary"`
-	Priority                string               `json:"priority"`
-	BaselineProductRevision uint64               `json:"baseline_product_revision"`
-	Discovery               FeatureDiscovery     `json:"discovery"`
-	Specification           FeatureSpecification `json:"specification"`
-	Decisions               []FeatureDecision    `json:"decisions"`
-	Readiness               FeatureReadiness     `json:"readiness"`
-	Source                  FeatureRevisionRef   `json:"source"`
+	ID                      string                 `json:"id"`
+	Title                   string                 `json:"title"`
+	Summary                 string                 `json:"summary"`
+	Priority                string                 `json:"priority"`
+	BaselineProductRevision uint64                 `json:"baseline_product_revision"`
+	Discovery               FeatureDiscovery       `json:"discovery"`
+	Specification           FeatureSpecification   `json:"specification"`
+	SourceCoverage          *FeatureSourceCoverage `json:"source_coverage,omitempty"`
+	Decisions               []FeatureDecision      `json:"decisions"`
+	Readiness               FeatureReadiness       `json:"readiness"`
+	Source                  FeatureRevisionRef     `json:"source"`
 }
 
 type FeatureRevisionRef struct {

@@ -354,34 +354,36 @@ type Feature struct {
 // It is deliberately separate from FeatureRevision: conversation turns refine
 // evidence and decisions, while only human confirmation freezes a revision.
 type FeatureDraftState struct {
-	Version                 uint64               `json:"version"`
-	Title                   string               `json:"title"`
-	Summary                 string               `json:"summary"`
-	Priority                string               `json:"priority"`
-	BaselineProductRevision uint64               `json:"baseline_product_revision"`
-	Discovery               FeatureDiscovery     `json:"discovery"`
-	Specification           FeatureSpecification `json:"specification"`
-	Decisions               []FeatureDecision    `json:"decisions"`
-	Readiness               FeatureReadiness     `json:"readiness"`
-	NextQuestion            string               `json:"next_question"`
-	Sources                 []FeatureSource      `json:"sources"`
-	UpdatedBy               string               `json:"updated_by"`
-	UpdatedAt               int64                `json:"updated_at"`
+	Version                 uint64                 `json:"version"`
+	Title                   string                 `json:"title"`
+	Summary                 string                 `json:"summary"`
+	Priority                string                 `json:"priority"`
+	BaselineProductRevision uint64                 `json:"baseline_product_revision"`
+	Discovery               FeatureDiscovery       `json:"discovery"`
+	Specification           FeatureSpecification   `json:"specification"`
+	SourceCoverage          *FeatureSourceCoverage `json:"source_coverage,omitempty"`
+	Decisions               []FeatureDecision      `json:"decisions"`
+	Readiness               FeatureReadiness       `json:"readiness"`
+	NextQuestion            string                 `json:"next_question"`
+	Sources                 []FeatureSource        `json:"sources"`
+	UpdatedBy               string                 `json:"updated_by"`
+	UpdatedAt               int64                  `json:"updated_at"`
 }
 
 type FeatureRevision struct {
-	Number                  uint64               `json:"number"`
-	Title                   string               `json:"title"`
-	Summary                 string               `json:"summary"`
-	Priority                string               `json:"priority"`
-	BaselineProductRevision uint64               `json:"baseline_product_revision"`
-	Discovery               FeatureDiscovery     `json:"discovery"`
-	Specification           FeatureSpecification `json:"specification"`
-	Decisions               []FeatureDecision    `json:"decisions"`
-	Readiness               FeatureReadiness     `json:"readiness"`
-	Sources                 []FeatureSource      `json:"sources"`
-	CreatedBy               string               `json:"created_by"`
-	CreatedAt               int64                `json:"created_at"`
+	Number                  uint64                 `json:"number"`
+	Title                   string                 `json:"title"`
+	Summary                 string                 `json:"summary"`
+	Priority                string                 `json:"priority"`
+	BaselineProductRevision uint64                 `json:"baseline_product_revision"`
+	Discovery               FeatureDiscovery       `json:"discovery"`
+	Specification           FeatureSpecification   `json:"specification"`
+	SourceCoverage          *FeatureSourceCoverage `json:"source_coverage,omitempty"`
+	Decisions               []FeatureDecision      `json:"decisions"`
+	Readiness               FeatureReadiness       `json:"readiness"`
+	Sources                 []FeatureSource        `json:"sources"`
+	CreatedBy               string                 `json:"created_by"`
+	CreatedAt               int64                  `json:"created_at"`
 }
 
 // FeatureDecision records an explicit business choice, the alternatives the PM
@@ -564,6 +566,28 @@ type FeatureAcceptanceScenario struct {
 	When      string   `json:"when"`
 	Then      []string `json:"then"`
 	SourceIDs []string `json:"source_ids"`
+}
+
+// FeatureSourceCoverage is the reviewable proof that a source-reconstructed
+// Feature accounts for the complete bounded source inventory. SourceID names
+// the immutable workspace snapshot; every area connects concrete source files
+// to the business records reconstructed from them.
+type FeatureSourceCoverage struct {
+	SourceID string                      `json:"source_id"`
+	Status   string                      `json:"status"`
+	Areas    []FeatureSourceCoverageArea `json:"areas"`
+}
+
+type FeatureSourceCoverageArea struct {
+	ID              string   `json:"id"`
+	Kind            string   `json:"kind"`
+	SourcePaths     []string `json:"source_paths"`
+	ScenarioIDs     []string `json:"scenario_ids"`
+	ImpactIDs       []string `json:"impact_ids"`
+	GrantIDs        []string `json:"grant_ids"`
+	AcceptanceIDs   []string `json:"acceptance_ids"`
+	Status          string   `json:"status"`
+	ExclusionReason string   `json:"exclusion_reason"`
 }
 
 type FeatureReadiness struct {
