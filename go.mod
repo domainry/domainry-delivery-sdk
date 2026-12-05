@@ -3,8 +3,8 @@ module github.com/domainry/domainry-delivery-sdk
 go 1.26.0
 
 require (
-	github.com/domainry/domainry-foundation v0.2.29
-	github.com/domainry/domainry-orm v0.1.34
+	github.com/domainry/domainry-foundation v0.2.39
+	github.com/domainry/domainry-orm v0.1.36
 )
 
 require (

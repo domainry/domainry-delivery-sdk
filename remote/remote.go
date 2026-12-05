@@ -58,45 +58,45 @@ func Open(ctx context.Context, config Config) (*Binding, error) {
 
 func (binding *Binding) Descriptor() deliverysdk.Descriptor { return binding.descriptor }
 
-func (binding *Binding) Session(ctx context.Context, workspaceID string) (deliverysdk.Session, error) {
+func (binding *Binding) Session(ctx context.Context, tenantID string) (deliverysdk.Session, error) {
 	var response deliverysdk.Session
-	err := binding.doJSON(ctx, http.MethodGet, workspacePath(workspaceID)+"/session", nil, &response)
+	err := binding.doJSON(ctx, http.MethodGet, tenantPath(tenantID)+"/session", nil, &response)
 	return response, err
 }
 
-func (binding *Binding) ListProducts(ctx context.Context, workspaceID string) ([]deliverysdk.ProductProjection, error) {
+func (binding *Binding) ListProducts(ctx context.Context, tenantID string) ([]deliverysdk.ProductProjection, error) {
 	var response struct {
 		Data []deliverysdk.ProductProjection `json:"data"`
 	}
-	err := binding.doJSON(ctx, http.MethodGet, workspacePath(workspaceID)+"/products", nil, &response)
+	err := binding.doJSON(ctx, http.MethodGet, tenantPath(tenantID)+"/products", nil, &response)
 	return response.Data, err
 }
 
-func (binding *Binding) GetProduct(ctx context.Context, workspaceID, productID string) (deliverysdk.ProductProjection, error) {
+func (binding *Binding) GetProduct(ctx context.Context, tenantID, productID string) (deliverysdk.ProductProjection, error) {
 	var response deliverysdk.ProductProjection
-	err := binding.doJSON(ctx, http.MethodGet, productPath(workspaceID, productID), nil, &response)
+	err := binding.doJSON(ctx, http.MethodGet, productPath(tenantID, productID), nil, &response)
 	return response, err
 }
 
-func (binding *Binding) ProductAgentContext(ctx context.Context, workspaceID, productID string) (deliverysdk.ProductAgentContext, error) {
+func (binding *Binding) ProductAgentContext(ctx context.Context, tenantID, productID string) (deliverysdk.ProductAgentContext, error) {
 	var response deliverysdk.ProductAgentContext
-	err := binding.doJSON(ctx, http.MethodGet, productPath(workspaceID, productID)+"/agent-context", nil, &response)
+	err := binding.doJSON(ctx, http.MethodGet, productPath(tenantID, productID)+"/agent-context", nil, &response)
 	return response, err
 }
 
-func (binding *Binding) DispatchProduct(ctx context.Context, workspaceID, productID string, command deliverysdk.Command) (deliverysdk.ProductProjection, error) {
+func (binding *Binding) DispatchProduct(ctx context.Context, tenantID, productID string, command deliverysdk.Command) (deliverysdk.ProductProjection, error) {
 	var response deliverysdk.ProductProjection
-	err := binding.doJSON(ctx, http.MethodPost, productPath(workspaceID, productID)+"/commands", command, &response)
+	err := binding.doJSON(ctx, http.MethodPost, productPath(tenantID, productID)+"/commands", command, &response)
 	return response, err
 }
 
-func (binding *Binding) AppendFeatureMessage(ctx context.Context, workspaceID, productID, featureID string, input deliverysdk.FeatureMessageAppend) (deliverysdk.FeatureMessage, error) {
+func (binding *Binding) AppendFeatureMessage(ctx context.Context, tenantID, productID, featureID string, input deliverysdk.FeatureMessageAppend) (deliverysdk.FeatureMessage, error) {
 	var response deliverysdk.FeatureMessage
-	err := binding.doJSON(ctx, http.MethodPost, featurePath(workspaceID, productID, featureID)+"/messages", input, &response)
+	err := binding.doJSON(ctx, http.MethodPost, featurePath(tenantID, productID, featureID)+"/messages", input, &response)
 	return response, err
 }
 
-func (binding *Binding) ListFeatureMessages(ctx context.Context, workspaceID, productID, featureID, cursor string, limit int) (deliverysdk.FeatureMessagesPage, error) {
+func (binding *Binding) ListFeatureMessages(ctx context.Context, tenantID, productID, featureID, cursor string, limit int) (deliverysdk.FeatureMessagesPage, error) {
 	query := url.Values{}
 	if cursor != "" {
 		query.Set("cursor", cursor)
@@ -105,63 +105,63 @@ func (binding *Binding) ListFeatureMessages(ctx context.Context, workspaceID, pr
 		query.Set("limit", strconv.Itoa(limit))
 	}
 	var response deliverysdk.FeatureMessagesPage
-	err := binding.doJSON(ctx, http.MethodGet, featurePath(workspaceID, productID, featureID)+"/messages?"+query.Encode(), nil, &response)
+	err := binding.doJSON(ctx, http.MethodGet, featurePath(tenantID, productID, featureID)+"/messages?"+query.Encode(), nil, &response)
 	return response, err
 }
 
-func (binding *Binding) UploadFeatureAttachment(ctx context.Context, workspaceID, productID, featureID string, input deliverysdk.FeatureAttachmentUpload) (deliverysdk.FeatureAttachment, error) {
+func (binding *Binding) UploadFeatureAttachment(ctx context.Context, tenantID, productID, featureID string, input deliverysdk.FeatureAttachmentUpload) (deliverysdk.FeatureAttachment, error) {
 	var response deliverysdk.FeatureAttachment
-	err := binding.doJSON(ctx, http.MethodPost, featurePath(workspaceID, productID, featureID)+"/attachments", input, &response)
+	err := binding.doJSON(ctx, http.MethodPost, featurePath(tenantID, productID, featureID)+"/attachments", input, &response)
 	return response, err
 }
 
-func (binding *Binding) ListFeatureAttachments(ctx context.Context, workspaceID, productID, featureID string) ([]deliverysdk.FeatureAttachment, error) {
+func (binding *Binding) ListFeatureAttachments(ctx context.Context, tenantID, productID, featureID string) ([]deliverysdk.FeatureAttachment, error) {
 	var response struct {
 		Data []deliverysdk.FeatureAttachment `json:"data"`
 	}
-	err := binding.doJSON(ctx, http.MethodGet, featurePath(workspaceID, productID, featureID)+"/attachments", nil, &response)
+	err := binding.doJSON(ctx, http.MethodGet, featurePath(tenantID, productID, featureID)+"/attachments", nil, &response)
 	return response.Data, err
 }
 
-func (binding *Binding) DownloadFeatureAttachment(ctx context.Context, workspaceID, productID, featureID, attachmentID string) (deliverysdk.FeatureAttachmentDownload, error) {
+func (binding *Binding) DownloadFeatureAttachment(ctx context.Context, tenantID, productID, featureID, attachmentID string) (deliverysdk.FeatureAttachmentDownload, error) {
 	var response deliverysdk.FeatureAttachmentDownload
-	err := binding.doJSON(ctx, http.MethodGet, featurePath(workspaceID, productID, featureID)+"/attachments/"+url.PathEscape(attachmentID), nil, &response)
+	err := binding.doJSON(ctx, http.MethodGet, featurePath(tenantID, productID, featureID)+"/attachments/"+url.PathEscape(attachmentID), nil, &response)
 	return response, err
 }
 
-func (binding *Binding) RemoveFeatureAttachment(ctx context.Context, workspaceID, productID, featureID, attachmentID string, input deliverysdk.FeatureAttachmentRemove) (deliverysdk.FeatureAttachment, error) {
+func (binding *Binding) RemoveFeatureAttachment(ctx context.Context, tenantID, productID, featureID, attachmentID string, input deliverysdk.FeatureAttachmentRemove) (deliverysdk.FeatureAttachment, error) {
 	var response deliverysdk.FeatureAttachment
-	err := binding.doJSON(ctx, http.MethodDelete, featurePath(workspaceID, productID, featureID)+"/attachments/"+url.PathEscape(attachmentID), input, &response)
+	err := binding.doJSON(ctx, http.MethodDelete, featurePath(tenantID, productID, featureID)+"/attachments/"+url.PathEscape(attachmentID), input, &response)
 	return response, err
 }
 
-func (binding *Binding) UploadAcceptanceAttachment(ctx context.Context, workspaceID, deliveryRunID string, input deliverysdk.AcceptanceAttachmentUpload) (deliverysdk.AcceptanceAttachment, error) {
+func (binding *Binding) UploadAcceptanceAttachment(ctx context.Context, tenantID, deliveryRunID string, input deliverysdk.AcceptanceAttachmentUpload) (deliverysdk.AcceptanceAttachment, error) {
 	var response deliverysdk.AcceptanceAttachment
-	err := binding.doJSON(ctx, http.MethodPost, deliveryRunPath(workspaceID, deliveryRunID)+"/acceptance-attachments", input, &response)
+	err := binding.doJSON(ctx, http.MethodPost, deliveryRunPath(tenantID, deliveryRunID)+"/acceptance-attachments", input, &response)
 	return response, err
 }
 
-func (binding *Binding) DownloadAcceptanceAttachment(ctx context.Context, workspaceID, deliveryRunID, attachmentID string) (deliverysdk.AcceptanceAttachmentDownload, error) {
+func (binding *Binding) DownloadAcceptanceAttachment(ctx context.Context, tenantID, deliveryRunID, attachmentID string) (deliverysdk.AcceptanceAttachmentDownload, error) {
 	var response deliverysdk.AcceptanceAttachmentDownload
-	err := binding.doJSON(ctx, http.MethodGet, deliveryRunPath(workspaceID, deliveryRunID)+"/acceptance-attachments/"+url.PathEscape(attachmentID), nil, &response)
+	err := binding.doJSON(ctx, http.MethodGet, deliveryRunPath(tenantID, deliveryRunID)+"/acceptance-attachments/"+url.PathEscape(attachmentID), nil, &response)
 	return response, err
 }
 
-func (binding *Binding) RemoveAcceptanceAttachment(ctx context.Context, workspaceID, deliveryRunID, attachmentID string, input deliverysdk.AcceptanceAttachmentRemove) (deliverysdk.AcceptanceAttachment, error) {
+func (binding *Binding) RemoveAcceptanceAttachment(ctx context.Context, tenantID, deliveryRunID, attachmentID string, input deliverysdk.AcceptanceAttachmentRemove) (deliverysdk.AcceptanceAttachment, error) {
 	var response deliverysdk.AcceptanceAttachment
-	err := binding.doJSON(ctx, http.MethodDelete, deliveryRunPath(workspaceID, deliveryRunID)+"/acceptance-attachments/"+url.PathEscape(attachmentID), input, &response)
+	err := binding.doJSON(ctx, http.MethodDelete, deliveryRunPath(tenantID, deliveryRunID)+"/acceptance-attachments/"+url.PathEscape(attachmentID), input, &response)
 	return response, err
 }
 
-func (binding *Binding) StartDelivery(ctx context.Context, workspaceID, productID, deliveryRunID string, command deliverysdk.Command) (deliverysdk.DeliveryStartResult, error) {
+func (binding *Binding) StartDelivery(ctx context.Context, tenantID, productID, deliveryRunID string, command deliverysdk.Command) (deliverysdk.DeliveryStartResult, error) {
 	var response deliverysdk.DeliveryStartResult
-	path := productPath(workspaceID, productID) + "/delivery-runs/" + url.PathEscape(deliveryRunID)
+	path := productPath(tenantID, productID) + "/delivery-runs/" + url.PathEscape(deliveryRunID)
 	err := binding.doJSON(ctx, http.MethodPost, path, command, &response)
 	return response, err
 }
 
-func (binding *Binding) ListDeliveryRuns(ctx context.Context, workspaceID, productID string) ([]deliverysdk.DeliveryRunProjection, error) {
-	path := workspacePath(workspaceID) + "/delivery-runs"
+func (binding *Binding) ListDeliveryRuns(ctx context.Context, tenantID, productID string) ([]deliverysdk.DeliveryRunProjection, error) {
+	path := tenantPath(tenantID) + "/delivery-runs"
 	if strings.TrimSpace(productID) != "" {
 		path += "?product_id=" + url.QueryEscape(productID)
 	}
@@ -172,21 +172,21 @@ func (binding *Binding) ListDeliveryRuns(ctx context.Context, workspaceID, produ
 	return response.Data, err
 }
 
-func (binding *Binding) GetDeliveryRun(ctx context.Context, workspaceID, deliveryRunID string) (deliverysdk.DeliveryRunProjection, error) {
+func (binding *Binding) GetDeliveryRun(ctx context.Context, tenantID, deliveryRunID string) (deliverysdk.DeliveryRunProjection, error) {
 	var response deliverysdk.DeliveryRunProjection
-	err := binding.doJSON(ctx, http.MethodGet, deliveryRunPath(workspaceID, deliveryRunID), nil, &response)
+	err := binding.doJSON(ctx, http.MethodGet, deliveryRunPath(tenantID, deliveryRunID), nil, &response)
 	return response, err
 }
 
-func (binding *Binding) DeliveryRunAgentContext(ctx context.Context, workspaceID, deliveryRunID string) (deliverysdk.DeliveryRunAgentContext, error) {
+func (binding *Binding) DeliveryRunAgentContext(ctx context.Context, tenantID, deliveryRunID string) (deliverysdk.DeliveryRunAgentContext, error) {
 	var response deliverysdk.DeliveryRunAgentContext
-	err := binding.doJSON(ctx, http.MethodGet, deliveryRunPath(workspaceID, deliveryRunID)+"/agent-context", nil, &response)
+	err := binding.doJSON(ctx, http.MethodGet, deliveryRunPath(tenantID, deliveryRunID)+"/agent-context", nil, &response)
 	return response, err
 }
 
-func (binding *Binding) DispatchDeliveryRun(ctx context.Context, workspaceID, deliveryRunID string, command deliverysdk.Command) (deliverysdk.DeliveryRunProjection, error) {
+func (binding *Binding) DispatchDeliveryRun(ctx context.Context, tenantID, deliveryRunID string, command deliverysdk.Command) (deliverysdk.DeliveryRunProjection, error) {
 	var response deliverysdk.DeliveryRunProjection
-	err := binding.doJSON(ctx, http.MethodPost, deliveryRunPath(workspaceID, deliveryRunID)+"/commands", command, &response)
+	err := binding.doJSON(ctx, http.MethodPost, deliveryRunPath(tenantID, deliveryRunID)+"/commands", command, &response)
 	return response, err
 }
 
@@ -268,20 +268,20 @@ func deliveryErrorClassForHTTPStatus(status int) deliverysdk.ErrorClass {
 	}
 }
 
-func workspacePath(workspaceID string) string {
-	return "/api/v1/workspaces/" + url.PathEscape(workspaceID)
+func tenantPath(tenantID string) string {
+	return "/api/v1/tenants/" + url.PathEscape(tenantID)
 }
 
-func productPath(workspaceID, productID string) string {
-	return workspacePath(workspaceID) + "/products/" + url.PathEscape(productID)
+func productPath(tenantID, productID string) string {
+	return tenantPath(tenantID) + "/products/" + url.PathEscape(productID)
 }
 
-func deliveryRunPath(workspaceID, deliveryRunID string) string {
-	return workspacePath(workspaceID) + "/delivery-runs/" + url.PathEscape(deliveryRunID)
+func deliveryRunPath(tenantID, deliveryRunID string) string {
+	return tenantPath(tenantID) + "/delivery-runs/" + url.PathEscape(deliveryRunID)
 }
 
-func featurePath(workspaceID, productID, featureID string) string {
-	return productPath(workspaceID, productID) + "/features/" + url.PathEscape(featureID)
+func featurePath(tenantID, productID, featureID string) string {
+	return productPath(tenantID, productID) + "/features/" + url.PathEscape(featureID)
 }
 
 var _ deliverysdk.Binding = (*Binding)(nil)
